@@ -280,6 +280,7 @@ const RUGS = {red:'#cb4059', turquoise:'#1f9f9b', lilac:'#a486d6'};   // цве�
 const GROW_DAYS = 7;                         // за сколько дней котёнок становится взрослым
 const AGE_START = 3, AGE_GROWN = 12;         // возраст в месяцах: в начале и когда вырос
 const YEAR_DAYS = 30;                        // после этого один кошачий год длится столько настоящих дней
+const SLOW_YEARS = 5, SLOW_YEAR_DAYS = 365.25;   // с 5 лет один кошачий год длится настоящий год
 const FLUFF = .03;                             // пушистость: 0 гладкий, 1 пушистый, 1.5 очень лохматый
 const KITTEN = .55;                          // размер котёнка в начале, взрослый = 1
 const DAY_MINUTES = 10;                      // сколько минут длятся сутки в игре
@@ -541,7 +542,9 @@ const HOME=[180,404];
 /* возраст словами на языке игры: «3 месяца», «1 год 2 мес.» */
 function months(){
   const d = s.born ? Math.max(0,(Date.now()-s.born)/864e5) : 0;
-  return Math.floor((d<GROW_DAYS ? AGE_START+(AGE_GROWN-AGE_START)*d/GROW_DAYS : AGE_GROWN+(d-GROW_DAYS)/YEAR_DAYS*12)+1e-6);
+  const slow=GROW_DAYS+(SLOW_YEARS-AGE_GROWN/12)*YEAR_DAYS;   // день, когда котику исполняется 5 лет
+  return Math.floor((d<GROW_DAYS ? AGE_START+(AGE_GROWN-AGE_START)*d/GROW_DAYS
+    : d<slow ? AGE_GROWN+(d-GROW_DAYS)/YEAR_DAYS*12 : SLOW_YEARS*12+(d-slow)/SLOW_YEAR_DAYS*12)+1e-6);
 }
 function ageText(){
   const m=months(), u=(n,unit,w)=>new Intl.NumberFormat(locale(),{style:'unit',unit,unitDisplay:w}).format(n);
