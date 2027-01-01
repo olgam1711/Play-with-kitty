@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Котик-тамагочи</title>
-<meta name="claude:search" content="Уютная игра-тамагочи для телефона: у каждого игрока свой котик. Имя, окрас (чёрный, белый, рыжий, сиамский, британский) и ошейник выбирают сами, потом кормят, гладят, играют с клубком и убирают, а шкалы медленно убывают. Языки: русский, English, Nederlands, 한국어. Virtual pet cat, tamagotchi, customizable kitten game.">
+<meta name="claude:search" content="Уютная игра-тамагочи для телефона: у каждого игрока свой котик. Имя, окрас (чёрный, белый, рыжий, сиамский, британский) и ошейник выбирают сами, потом кормят, гладят, играют с клубком и убирают, а шкалы медленно убывают. Языки: русский, English, Nederlands, 한국어, 日本語. Virtual pet cat, tamagotchi, customizable kitten game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&family=Jua&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&family=Jua&family=Zen+Maru+Gothic:wght@500;700&display=swap">
 <style>
 /* ===== ЦВЕТА КОМНАТЫ ===== */
 :root{
@@ -24,6 +24,7 @@
 [data-collar=white] #collar{display:inline;--c:#fff;--cd:#8f86a0}
 [data-collar=yellow] #collar{display:inline;--c:#ffd02e;--cd:#b87a10}
 *{box-sizing:border-box;min-width:0}
+:lang(ja){font-family:"Balsamiq Sans","Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif}html:lang(ja) body{font-family:inherit;font-weight:500}
 html,body{height:100%}
 body{margin:0;background:var(--panel);color:#35203a;color-scheme:light;font:16px/1.35 "Balsamiq Sans",Jua,"Comic Sans MS",system-ui,sans-serif;overflow:hidden;
   display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;overscroll-behavior:none}
@@ -62,12 +63,11 @@ legend,label{padding:0;margin-bottom:5px;font-size:15px;display:block}
 #edit button:focus-visible,#newname:focus-visible{outline-color:#fff}
 #furs{grid-template-columns:repeat(5,minmax(0,1fr))}#furs svg{display:block;width:46px;height:44px;margin:0 auto 2px}
 #furs button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:5px 1px 7px}
-#collars,#langs{grid-template-columns:repeat(4,minmax(0,1fr))}
+#collars{grid-template-columns:repeat(4,minmax(0,1fr))}#langs{display:flex;flex-wrap:wrap;gap:4px}#edit #langs button{flex:1 1 auto;padding:4px 6px}
 #collars i{display:block;width:30px;height:9px;border-radius:5px;margin:2px auto 4px;box-shadow:0 0 0 1.5px #35203a55}
 #edit #done{background:#ffb04d;color:#35203a;font-size:18px;font-weight:700;min-height:50px;width:100%}
 #edit #done{position:sticky;bottom:0;box-shadow:0 10px 0 8px var(--panel)}
 #furs{gap:4px!important}
-@media(max-width:350px){#langs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 body.editing h1{display:none}body.editing #status:not(.ask){visibility:hidden}
 #status.ask{display:inline-block;background:var(--cream);border-radius:20px;padding:7px 18px}
 #note{margin:0;font-size:14px;color:#e3cfe6}
@@ -195,7 +195,7 @@ const HOURS = {full:10, joy:8, clean:16};    // за сколько часов �
 const START = {full:50, joy:60, clean:60};   // с чего начинает новый котик
 const FURS = ['ginger','black','white','siamese','british'];
 const COLLARS = {none:'transparent', red:'#e0352f', white:'#fff', yellow:'#ffd02e'};
-const LANGS = {ru:'Русский', en:'English', nl:'Nederlands', ko:'한국어'};
+const LANGS = {ru:'Русский', en:'English', nl:'Nederlands', ko:'한국어', ja:'日本語'};
 
 const METERS = [['full','#ffb04d'],['joy','#ff8fa3'],['clean','#7fd6e0']];
 
@@ -237,6 +237,15 @@ ko:{cat:'야옹이', full:'포만감', joy:'기분', clean:'청결', feed:'밥 �
   mid:{full:'밥그릇을 힐끔 보고 있어요', joy:'같이 놀고 싶어요', clean:'바닥을 쓸 때가 됐어요'},
   great:'행복해서 골골거려요', hint:'바닥을 누르면 털실이 굴러가요',
   say:{eat:['냠냠!','맛있어!','아삭아삭'], stuffed:['배불러, 야옹'], pet:['골골골','그르릉','귀 뒤도 긁어 줘!','야옹~'], play:['잡았다!','폴짝!','내 털실이야!','잡아라!'], bye:['휴, 재밌었다!'], tidied:['깨끗해졌다!','반짝반짝!'], already:['벌써 깨끗해!']}},
+ja:{cat:'ねこちゃん', full:'おなか', joy:'ごきげん', clean:'きれいさ', feed:'ごはん', pet:'なでる', play:'あそぶ', tidy:'おそうじ', stop:'おしまい',
+  room:'ねこの部屋', change:'ねこを着せ替える', welcome:'ねこを選んでね',
+  lName:'名前', lFur:'毛の色', lCollar:'首輪', lLang:'言語', done:'できた',
+  furs:['茶トラ','黒','白','シャム','英国短毛'], collars:['なし','赤','白','黄色'],
+  local:'ねこはこのブラウザに住んでいます。別のブラウザでは新しいねこになります。', lost:'このブラウザでは保存できません。ゲームを閉じると最初からになります。',
+  low:{full:'{n}はおなかがぺこぺこ', joy:'{n}はさみしがっています', clean:'{n}はおそうじを待っています'},
+  mid:{full:'{n}はお皿をちらちら見ています', joy:'{n}はあそびたいみたい', clean:'そろそろおそうじの時間'},
+  great:'{n}はごきげんでゴロゴロ', hint:'床をタップすると毛糸玉が転がるよ',
+  say:{eat:['もぐもぐ!','おいしい!','カリカリ'], stuffed:['もうおなかいっぱいにゃ'], pet:['ゴロゴロ','ゴロニャ〜ン','耳のうしろも!','にゃ〜ん'], play:['つかまえた!','ぴょん!','毛糸だいすき!','まてまて〜!'], bye:['ふう、楽しかった!'], tidied:['ぴかぴか!','きれいになった!'], already:['もうきれいだよ!']}},
 };
 
 const $ = id => document.getElementById(id);
