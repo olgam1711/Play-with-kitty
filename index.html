@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Котик-тамагочи</title>
-<meta name="claude:search" content="Уютная игра-тамагочи для телефона: у каждого игрока свой котик. Имя, окрас (чёрный, белый, рыжий, сиамский, серый), ошейник, миску и коврик выбирают сами, потом кормят, гладят, играют с клубком и убирают лоток. Котёнок за неделю вырастает, за окном сменяются день и ночь. Языки: русский, English, Nederlands, 한국어, 日本語. Virtual pet cat, tamagotchi, customizable kitten game.">
+<meta name="claude:search" content="Уютная игра-тамагочи для телефона: у каждого игрока свой котик. Имя, окрас (чёрный, белый, рыжий, сиамский, серый), ошейник, миску и коврик выбирают сами, потом кормят, гладят, играют с клубком и убирают лоток. Если котика не трогать, он засыпает в кроватке. Котёнок за неделю вырастает, за окном сменяются день и ночь. Языки: русский, English, Nederlands, 한국어, 日本語, українська, srpski, Türkçe. Virtual pet cat, tamagotchi, customizable kitten game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&family=Jua&family=Zen+Maru+Gothic:wght@500;700&display=swap">
 <style>
@@ -95,8 +95,18 @@ body.editing h1{display:none}#status.ask{display:inline-block;color:#35203a;back
 #cat.hop #pose{animation:hop .5s ease-out}
 #cat.purr #pose{animation:purr .16s linear infinite}
 [data-f]{display:none}
-#cat[data-face=ok] [data-f~=ok],#cat[data-face=happy] [data-f~=happy],#cat[data-face=sad] [data-f~=sad]{display:inline}
+#cat[data-face=ok] [data-f~=ok],#cat[data-face=happy] [data-f~=happy],#cat[data-face=sad] [data-f~=sad],#cat[data-face=sleep] [data-f~=sleep]{display:inline}
 .blink{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+/* сон: вместо сидящего котика рисуем свёрнутого клубочком */
+.curl,#bedfront,#zzz{display:none}
+#cat.asleep .sit{display:none}#cat.asleep .curl{display:inline}
+#cat.asleep #headpos{transform:translate(-20px,48px) rotate(-6deg) scale(.78)}
+#cat.asleep #pose{animation-duration:4.6s;animation-name:snooze}
+#bedfront.on{display:inline;pointer-events:none}#zzz.on{display:inline;pointer-events:none}
+#zzz text{font-weight:700;fill:#fff;stroke:#4a3a78;stroke-width:5px;paint-order:stroke;stroke-linejoin:round;animation:zzz 3.3s ease-in-out infinite}
+#zzz text:nth-child(2){animation-delay:.5s}#zzz text:nth-child(3){animation-delay:1s}
+@keyframes snooze{50%{transform:scale(1.02,1.045)}}
+@keyframes zzz{0%,100%{opacity:.15}45%,70%{opacity:1}}
 #bubble{opacity:0;transition:opacity .2s;pointer-events:none}#bubble.on{opacity:1}
 #bubble text{font-size:18px;text-anchor:middle}
 #yarn{transition:transform .45s ease-out;cursor:pointer}
@@ -127,6 +137,7 @@ body.editing h1{display:none}#status.ask{display:inline-block;color:#35203a;back
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="sk1" stop-color="#5fb6e6"/><stop id="sk2" offset="1" stop-color="#d3f0f2"/></linearGradient>
     <clipPath id="win"><rect x="122" y="92" width="156" height="150" rx="10"/></clipPath>
+    <g id="rim"><path d="M-90-2Q-88-13-78-12-68-11-66 0-40 15 0 15T66 0Q68-11 78-12 88-13 90-2C90 46-90 46-90-2Z" fill="var(--rug)"/><path d="M-74-4Q-71-1-66 2-40 17 0 17T66 2Q71-1 74-4" fill="none" stroke="var(--rug-light)" stroke-width="3" stroke-dasharray="9 7" stroke-linecap="round"/><path d="M90-2C90 46-90 46-90-2-82 23-40 26 0 26S82 23 90-2Z" fill="#35203a" opacity=".2"/></g>
     <clipPath id="frc"><path clip-rule="evenodd" d="M110 80h180v174H110zM122 92h156v150H122z"/><path d="M98 72h62q-4 78-46 128-10-2-16 0z"/><path d="M302 72h-62q4 78 46 128 10-2 16 0z"/><rect x="86" y="65" width="228" height="9"/><rect x="196" y="92" width="8" height="150"/><rect x="122" y="166" width="156" height="8"/><rect x="100" y="250" width="200" height="11"/></clipPath>
     <clipPath id="bodyc"><path data-fluff="body"/></clipPath>
     <clipPath id="headc"><path data-fluff="head"/></clipPath>
@@ -145,6 +156,8 @@ body.editing h1{display:none}#status.ask{display:inline-block;color:#35203a;back
   <g><path d="M482 352V232q0-34 34-34h66q34 0 34 34v120z" fill="#35759a"/><rect x="496" y="288" width="108" height="42" rx="14" fill="#5ba0c2"/><rect x="466" y="268" width="36" height="88" rx="17" fill="#2c6384"/><rect x="596" y="268" width="36" height="88" rx="17" fill="#2c6384"/><rect x="520" y="238" width="54" height="50" rx="10" fill="#ffd166" transform="rotate(-8 547 262)"/></g>
   <!-- ковёр -->
   <ellipse cx="200" cy="400" rx="166" ry="42" fill="var(--floor-dark)"/><ellipse cx="200" cy="395" rx="166" ry="42" fill="var(--rug)"/><ellipse cx="200" cy="395" rx="146" ry="34" fill="none" stroke="var(--rug-light)" stroke-width="5" stroke-dasharray="14 9"/>
+  <!-- кроватка того же цвета, что коврик -->
+  <g transform="translate(90,352)"><ellipse cy="20" rx="92" ry="15" fill="#35203a" opacity=".25"/><path d="M-90 0C-90-50 90-50 90 0C90 44-90 44-90 0Z" fill="var(--rug)"/><path d="M-90 0C-90-50 90-50 90 0C90 44-90 44-90 0Z" fill="#35203a" opacity=".22"/><ellipse cy="-4" rx="70" ry="22" fill="var(--rug-light)"/><path d="M-70-4a70 22 0 0 1 140 0q-20-13-70-13t-70 13z" fill="#35203a" opacity=".18"/><use href="#rim"/></g>
   <!-- сумерки ложатся на комнату; окно рисуем поверх, чтобы луна светила -->
   <g class="tint"><rect class="warm" x="-2000" y="-1600" width="4400" height="3900" fill="#ff8a3c" opacity="0"/><rect class="dark" x="-2000" y="-1600" width="4400" height="3900" fill="#161d4a" opacity="0"/></g>
   <!-- окно -->
@@ -160,15 +173,18 @@ body.editing h1{display:none}#status.ask{display:inline-block;color:#35203a;back
   <g class="tint" clip-path="url(#frc)"><rect class="warm" x="-2000" y="-1600" width="4400" height="3900" fill="#ff8a3c" opacity="0"/><rect class="dark" x="-2000" y="-1600" width="4400" height="3900" fill="#161d4a" opacity="0"/></g>
   <!-- котик: точка (0,0) — середина лапок -->
   <g id="cat" data-face="ok" role="img" aria-label="Котик" style="transform:translate(200px,404px)">
-    <g id="size"><ellipse cy="2" rx="74" ry="11" fill="#35203a" opacity=".25"/>
+    <g id="size"><ellipse class="sit" cy="2" rx="74" ry="11" fill="#35203a" opacity=".25"/>
     <g id="pose">
+      <g class="curl"><path data-fluff="curl" fill="var(--fur)"/><path data-fluff="haunch" transform="translate(-3,-2)" fill="var(--shade)" opacity=".5"/><path data-fluff="haunch" fill="var(--fur)"/><path d="M4-70l-3 17M22-69l0 17M40-63l4 15" stroke="var(--shade)" stroke-width="7" stroke-linecap="round" opacity="var(--stripes)"/><path data-fluff="wrap" fill="var(--tail)"/></g>
+      <g class="sit">
       <g id="tail"><path data-fluff="tail" fill="var(--tail)"/><path d="M66-15q9 1 14-3M84-28q8-2 11-9M92-46q7-5 7-13" fill="none" stroke="var(--shade)" stroke-width="3" stroke-linecap="round" opacity=".55"/></g>
       <g clip-path="url(#bodyc)"><rect x="-80" y="-120" width="160" height="130" fill="var(--fur)"/><path d="M80-120v130H18Q62-50 34-120z" fill="var(--shade)" opacity=".5"/><path data-fluff="belly" fill="var(--belly)"/><path d="M-76-62l24 5M-78-42l24 3M76-62l-24 5M78-42l-24 3" stroke="var(--shade)" stroke-width="8" stroke-linecap="round" opacity="var(--stripes)"/><path d="M-54-30q3 7 1 13M-47-44q3 7 0 13M-50-14q4 5 3 10M54-30q-3 7-1 13M47-44q-3 7 0 13M50-14q-4 5-3 10" fill="none" stroke="var(--shade)" stroke-width="3" stroke-linecap="round" opacity=".7"/></g>
       <g fill="var(--point)"><path data-fluff="pawL"/><path data-fluff="pawR"/></g>
       <path d="M-30-6v7M-20-6v7M20-6v7M30-6v7" stroke="var(--shade)" stroke-width="3" stroke-linecap="round"/>
       <path data-fluff="ruff" transform="translate(0,4)" fill="var(--shade)" opacity=".55"/><path data-fluff="ruff" fill="var(--belly)"/>
       <g id="collar"><path d="M-41-85Q0-54 41-85" fill="none" stroke="var(--cd)" stroke-width="15"/><path d="M-41-85Q0-54 41-85" fill="none" stroke="var(--c)" stroke-width="11"/><circle cy="-58" r="9" fill="#f6b62c" stroke="#8a5410" stroke-width="2"/><path d="M-5-58H5M0-56v4" stroke="#8a5410" stroke-width="2" stroke-linecap="round"/></g>
-      <g id="headsize"><g id="head">
+      </g>
+      <g id="headpos"><g id="headsize"><g id="head">
         <g class="ears"><path d="M-64-150Q-70-205-58-214-38-212-14-188zM64-150Q70-205 58-214 38-212 14-188z" fill="var(--point)" stroke="var(--point)" stroke-width="5" stroke-linejoin="round"/>
         <path d="M-55-168Q-58-196-53-201-42-198-28-185zM55-168Q58-196 53-201 42-198 28-185z" fill="var(--ear)"/><path id="eartuft" d="M-57-166Q-55-182-50-191-48-182-45-178-43-189-38-195-37-184-34-179-31-185-27-187-26-178-24-172zM57-166Q55-182 50-191 48-182 45-178 43-189 38-195 37-184 34-179 31-185 27-187 26-178 24-172z" fill="var(--tuft)"/></g>
         <g class="cheeks" fill="var(--fur)"><path data-fluff="cheekL"/><path data-fluff="cheekR"/></g>
@@ -176,16 +192,19 @@ body.editing h1{display:none}#status.ask{display:inline-block;color:#35203a;back
         <g fill="#f58f86" opacity=".5"><ellipse cx="-46" cy="-120" rx="10" ry="6.5"/><ellipse cx="46" cy="-120" rx="10" ry="6.5"/></g>
         <g data-f="ok sad"><g class="blink"><g fill="var(--eye)" stroke="#2a1a2e" stroke-width="2.5"><ellipse cx="-29" cy="-142" rx="12" ry="13.5"/><ellipse cx="29" cy="-142" rx="12" ry="13.5"/></g><g fill="#2a1a2e"><ellipse cx="-28" cy="-142" rx="7.5" ry="10.5"/><ellipse cx="28" cy="-142" rx="7.5" ry="10.5"/></g><g fill="#fff"><circle cx="-32" cy="-147" r="4"/><circle cx="25" cy="-147" r="4"/><circle cx="-25" cy="-137" r="2"/><circle cx="32" cy="-137" r="2"/></g></g></g>
         <path data-f="sad" d="M-43-160l22-7M43-160l-22-7" stroke="var(--shade)" stroke-width="5" stroke-linecap="round"/>
+        <path data-f="sleep" d="M-41-143q12 13 24 0M17-143q12 13 24 0" fill="none" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/>
         <path data-f="happy" d="M-41-138q12-15 24 0M17-138q12-15 24 0" fill="none" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/>
         <path d="M-7-126h14q-1 7-7 9-6-2-7-9z" fill="var(--nose)" stroke="var(--nose)" stroke-width="2" stroke-linejoin="round"/>
         <path data-f="happy" d="M-9-110q9 20 18 0z" fill="#c8486a"/>
-        <path data-f="ok happy" d="M0-117q-2 10-13 8M0-117q2 10 13 8" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+        <path data-f="ok happy sleep" d="M0-117q-2 10-13 8M0-117q2 10 13 8" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
         <path data-f="sad" d="M-9-105q9-9 18 0" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
         <path d="M-54-114l-34-5M-53-107l-33 5M54-114l34-5M53-107l33 5" stroke="var(--whisk)" stroke-width="2.5" stroke-linecap="round"/>
-      </g></g>
+      </g></g></g>
     </g></g>
     <g id="bubble"><path d="M-8-236l8 13 8-13z" fill="#fff"/><rect id="bbox" y="-268" height="34" rx="17" fill="#fff"/><text y="-245" fill="#35203a"></text></g>
   </g>
+  <g id="bedfront" transform="translate(90,352)"><use href="#rim"/></g>
+  <g id="zzz"><text font-size="19">z</text><text x="15" y="-20" font-size="25">z</text><text x="33" y="-46" font-size="32">z</text></g>
   <!-- миска стоит перед котиком -->
   <g transform="translate(66,424)"><ellipse cy="15" rx="38" ry="7" fill="#35203a" opacity=".25"/><ellipse rx="30" ry="8" fill="var(--bowl-in)"/><path id="food" opacity="0" d="M-26 1q5-15 15-10 6-9 14-3 12-5 23 13-26 9-52 0z" fill="#8a4b2a"/><path d="M-32 0q32 14 64 0l6 15q-38 10-76 0z" fill="var(--bowl)"/><path d="M14 6q10-2 18-6l6 15q-10 3-20 4z" fill="var(--bowl-dark)"/></g>
   <!-- лоток -->
@@ -227,8 +246,9 @@ const YEAR_DAYS = 30;                        // после этого один �
 const FLUFF = 1;                             // пушистость: 0 гладкий, 1 пушистый, 1.5 очень лохматый
 const KITTEN = .55;                          // размер котёнка в начале, взрослый = 1
 const DAY_MINUTES = 10;                      // сколько минут длятся сутки в игре
+const SLEEP_AFTER = {day:60, night:25};      // через сколько секунд покоя котик идёт спать
 const COLLARS = {none:'transparent', red:'#e0352f', white:'#fff', yellow:'#ffd02e'};
-const LANGS = {ru:'Русский', en:'English', nl:'Nederlands', ko:'한국어', ja:'日本語'};
+const LANGS = {ru:'Русский', en:'English', nl:'Nederlands', ko:'한국어', ja:'日本語', uk:'Українська', sr:'Srpski', tr:'Türkçe'};
 
 const METERS = [['full','#ffb04d'],['joy','#ff8fa3'],['clean','#7fd6e0']];
 
@@ -243,7 +263,7 @@ ru:{cat:'Котик', full:'Сытость', joy:'Настроение', clean:'
   local:'Котик живёт в этом браузере. В другом браузере будет новый котик.', lost:'Браузер не разрешает сохранять. После закрытия игры котик начнёт сначала.',
   low:{full:'{n} очень хочет есть', joy:'{n} скучает без тебя', clean:'{n} ждёт чистый лоток'},
   mid:{full:'{n} поглядывает на миску', joy:'{n} хочет поиграть', clean:'Пора убрать лоток'},
-  great:'{n} мурчит от счастья', hint:'Нажми на пол, клубок покатится',
+  sleep:'{n} спит, тсс', great:'{n} мурчит от счастья', hint:'Нажми на пол, клубок покатится',
   say:{eat:['Ням-ням!','Вкуснятина!','Хрум-хрум'], stuffed:['Больше не влезет, мяу'], pet:['Мрррр','Мур-мур','Ещё за ушком!','Мррр-мяу'], play:['Догоню!','Ап!','Мой клубок!','Лови-лови!'], bye:['Уф, весело было!'], tidied:['Как чисто!','Красота!'], already:['Тут уже чисто!']}},
 en:{cat:'Kitty', full:'Fullness', joy:'Mood', clean:'Tidiness', feed:'Feed', pet:'Pet', play:'Play', tidy:'Tidy up', stop:'Stop',
   room:"The cat's room", change:'change your cat', welcome:'Choose your cat',
@@ -254,7 +274,7 @@ en:{cat:'Kitty', full:'Fullness', joy:'Mood', clean:'Tidiness', feed:'Feed', pet
   local:'Your cat lives in this browser. Another browser will have a new cat.', lost:'This browser does not allow saving. Your cat will start over when you close the game.',
   low:{full:'{n} is very hungry', joy:'{n} misses you', clean:'{n} wants a clean litter box'},
   mid:{full:'{n} is eyeing the bowl', joy:'{n} wants to play', clean:'Time to scoop the litter'},
-  great:'{n} is purring with joy', hint:'Tap the floor to roll the yarn',
+  sleep:'{n} is asleep, shh', great:'{n} is purring with joy', hint:'Tap the floor to roll the yarn',
   say:{eat:['Yum yum!','Delicious!','Crunch crunch'], stuffed:["I'm full, meow"], pet:['Purrrr','Prrr-prrr','Behind the ear!','Mrrr-meow'], play:['Got it!','Hop!','My yarn!','Catch it!'], bye:['Phew, that was fun!'], tidied:['So clean!','Lovely!'], already:["It's already clean!"]}},
 nl:{cat:'Poesje', full:'Buikje', joy:'Humeur', clean:'Netheid', feed:'Voeren', pet:'Aaien', play:'Spelen', tidy:'Opruimen', stop:'Stoppen',
   room:'De kamer van de kat', change:'pas je kat aan', welcome:'Kies je kat',
@@ -265,7 +285,7 @@ nl:{cat:'Poesje', full:'Buikje', joy:'Humeur', clean:'Netheid', feed:'Voeren', p
   local:'Je kat woont in deze browser. In een andere browser krijg je een nieuwe kat.', lost:'Deze browser staat opslaan niet toe. Als je het spel sluit, begint je kat opnieuw.',
   low:{full:'{n} heeft grote honger', joy:'{n} mist je', clean:'{n} wil een schone kattenbak'},
   mid:{full:'{n} gluurt naar het bakje', joy:'{n} wil spelen', clean:'Tijd om de bak te scheppen'},
-  great:'{n} spint van geluk', hint:'Tik op de vloer, dan rolt de bol wol',
+  sleep:'{n} slaapt, sst', great:'{n} spint van geluk', hint:'Tik op de vloer, dan rolt de bol wol',
   say:{eat:['Njam njam!','Heerlijk!','Knapperig!'], stuffed:['Ik zit vol, miauw'], pet:['Prrrr','Prrr-prrr','Achter mijn oor!','Mrrr-miauw'], play:['Hebbes!','Hop!','Mijn bolletje!','Pak hem!'], bye:['Poeh, dat was leuk!'], tidied:['Wat schoon!','Mooi zo!'], already:['Het is al schoon!']}},
 ko:{cat:'야옹이', full:'포만감', joy:'기분', clean:'청결', feed:'밥 주기', pet:'쓰다듬기', play:'놀아주기', tidy:'청소하기', stop:'그만하기',
   room:'고양이 방', change:'고양이 꾸미기', welcome:'고양이를 골라 주세요',
@@ -276,7 +296,7 @@ ko:{cat:'야옹이', full:'포만감', joy:'기분', clean:'청결', feed:'밥 �
   local:'고양이는 이 브라우저에 살아요. 다른 브라우저에서는 새 고양이를 만나요.', lost:'이 브라우저에서는 저장할 수 없어요. 게임을 닫으면 처음부터 시작해요.',
   low:{full:'배가 많이 고파요', joy:'보고 싶었어요', clean:'화장실을 치워 주세요'},
   mid:{full:'밥그릇을 힐끔 보고 있어요', joy:'같이 놀고 싶어요', clean:'화장실 치울 시간이에요'},
-  great:'행복해서 골골거려요', hint:'바닥을 누르면 털실이 굴러가요',
+  sleep:'쿨쿨 자고 있어요', great:'행복해서 골골거려요', hint:'바닥을 누르면 털실이 굴러가요',
   say:{eat:['냠냠!','맛있어!','아삭아삭'], stuffed:['배불러, 야옹'], pet:['골골골','그르릉','귀 뒤도 긁어 줘!','야옹~'], play:['잡았다!','폴짝!','내 털실이야!','잡아라!'], bye:['휴, 재밌었다!'], tidied:['깨끗해졌다!','반짝반짝!'], already:['벌써 깨끗해!']}},
 ja:{cat:'ねこちゃん', full:'おなか', joy:'ごきげん', clean:'きれいさ', feed:'ごはん', pet:'なでる', play:'あそぶ', tidy:'おそうじ', stop:'おしまい',
   room:'ねこの部屋', change:'ねこを着せ替える', welcome:'ねこを選んでね',
@@ -287,8 +307,41 @@ ja:{cat:'ねこちゃん', full:'おなか', joy:'ごきげん', clean:'きれ�
   local:'ねこはこのブラウザに住んでいます。別のブラウザでは新しいねこになります。', lost:'このブラウザでは保存できません。ゲームを閉じると最初からになります。',
   low:{full:'{n}はおなかがぺこぺこ', joy:'{n}はさみしがっています', clean:'{n}はトイレそうじを待っています'},
   mid:{full:'{n}はお皿をちらちら見ています', joy:'{n}はあそびたいみたい', clean:'そろそろトイレそうじの時間'},
-  great:'{n}はごきげんでゴロゴロ', hint:'床をタップすると毛糸玉が転がるよ',
+  sleep:'{n}はすやすや眠っています', great:'{n}はごきげんでゴロゴロ', hint:'床をタップすると毛糸玉が転がるよ',
   say:{eat:['もぐもぐ!','おいしい!','カリカリ'], stuffed:['もうおなかいっぱいにゃ'], pet:['ゴロゴロ','ゴロニャ〜ン','耳のうしろも!','にゃ〜ん'], play:['つかまえた!','ぴょん!','毛糸だいすき!','まてまて〜!'], bye:['ふう、楽しかった!'], tidied:['ぴかぴか!','きれいになった!'], already:['もうきれいだよ!']}},
+uk:{cat:'Котик', full:'Ситість', joy:'Настрій', clean:'Чистота', feed:'Годувати', pet:'Погладити', play:'Гратися', tidy:'Прибрати', stop:'Досить',
+  room:'Кімната котика', change:'змінити котика', welcome:'Обери собі котика',
+  lName:"Ім'я", lFur:'Шерсть', lCollar:'Нашийник', lLang:'Мова', done:'Готово',
+  furs:['Рудий','Чорний','Білий','Сіам','Сірий'], collars:['Без нього','Червоний','Білий','Жовтий'],
+  lBowl:'Миска', bowls:['Сіра','Блакитна','Помаранчева'], lRug:'Килимок', rugs:['Червоний','Бірюзовий','Бузковий'],
+  yarn:'Клубок', grow:'Росте: день {d} з {m}', grown:'Дорослий котик',
+  local:'Котик живе в цьому браузері. В іншому браузері буде новий котик.', lost:'Браузер не дозволяє зберігати. Після закриття гри котик почне спочатку.',
+  low:{full:'{n} дуже хоче їсти', joy:'{n} сумує без тебе', clean:'{n} чекає на чистий лоток'},
+  mid:{full:'{n} поглядає на миску', joy:'{n} хоче гратися', clean:'Час прибрати лоток'},
+  sleep:'{n} спить, тсс', great:'{n} муркоче від щастя', hint:'Натисни на підлогу, клубок покотиться',
+  say:{eat:['Ням-ням!','Смакота!','Хрум-хрум'], stuffed:['Більше не влізе, няв'], pet:['Мрррр','Мур-мур','Ще за вушком!','Мррр-няв'], play:['Дожену!','Стриб!','Мій клубок!','Лови-лови!'], bye:['Ух, було весело!'], tidied:['Як чисто!','Краса!'], already:['Тут уже чисто!']}},
+sr:{cat:'Maca', full:'Sitost', joy:'Sreća', clean:'Čistoća', feed:'Nahrani', pet:'Pomazi', play:'Igraj se', tidy:'Očisti', stop:'Dosta',
+  room:'Macina soba', change:'promeni macu', welcome:'Izaberi svoju macu',
+  lName:'Ime', lFur:'Krzno', lCollar:'Ogrlica', lLang:'Jezik', done:'Gotovo',
+  furs:['Riđa','Crna','Bela','Sijamska','Siva'], collars:['Bez nje','Crvena','Bela','Žuta'],
+  lBowl:'Činija', bowls:['Siva','Plava','Narandžasta'], lRug:'Tepih', rugs:['Crveni','Tirkizni','Lila'],
+  yarn:'Klupko', grow:'Raste: {d}. dan od {m}', grown:'Odrasla maca',
+  local:'Maca živi u ovom pregledaču. U drugom pregledaču biće nova maca.', lost:'Ovaj pregledač ne dozvoljava čuvanje. Kad zatvoriš igru, maca počinje iz početka.',
+  low:{full:'{n} baš želi da jede', joy:'Nedostaješ svojoj maci', clean:'{n} čeka čist pesak'},
+  mid:{full:'{n} gleda ka činiji', joy:'{n} želi da se igra', clean:'Vreme je da očistiš pesak'},
+  sleep:'{n} spava, pst', great:'{n} prede od sreće', hint:'Dodirni pod i klupko će se otkotrljati',
+  say:{eat:['Njam-njam!','Kako je ukusno!','Krc-krc'], stuffed:['Ne mogu više, mjau'], pet:['Prrrr','Mrrr-mrrr','Još iza uveta!','Mrrr-mjau'], play:['Stižem!','Hop!','Moje klupko!','Hvataj!'], bye:['Uh, baš je bilo zabavno!'], tidied:['Kako je čisto!','Divno!'], already:['Ovde je već čisto!']}},
+tr:{cat:'Pisi', full:'Tokluk', joy:'Neşe', clean:'Temizlik', feed:'Besle', pet:'Sev', play:'Oyna', tidy:'Temizle', stop:'Yeter',
+  room:'Kedinin odası', change:'kedini değiştir', welcome:'Kedini seç',
+  lName:'Adı', lFur:'Tüy rengi', lCollar:'Tasma', lLang:'Dil', done:'Tamam',
+  furs:['Sarman','Siyah','Beyaz','Siyam','Gri'], collars:['Yok','Kırmızı','Beyaz','Sarı'],
+  lBowl:'Mama kabı', bowls:['Gri','Mavi','Turuncu'], lRug:'Halı', rugs:['Kırmızı','Turkuaz','Lila'],
+  yarn:'Yumak', grow:'Büyüyor: {m} günün {d}. günü', grown:'Artık büyüdü',
+  local:'Kedin bu tarayıcıda yaşıyor. Başka bir tarayıcıda yeni bir kedin olur.', lost:'Bu tarayıcı kaydetmeye izin vermiyor. Oyunu kapatınca kedin baştan başlar.',
+  low:{full:'{n} çok acıktı', joy:'{n} seni özledi', clean:'{n} temiz kum istiyor'},
+  mid:{full:'{n} mama kabına bakıyor', joy:'{n} oynamak istiyor', clean:'Kumu temizleme zamanı'},
+  sleep:'{n} uyuyor, şşş', great:'{n} mutluluktan mırlıyor', hint:'Yere dokun, yumak yuvarlansın',
+  say:{eat:['Ham ham!','Çok lezzetli!','Kıtır kıtır'], stuffed:['Çok doydum, miyav'], pet:['Mırrr','Mır mır','Kulağımın arkası da!','Mırrr-miyav'], play:['Yakaladım!','Hop!','Benim yumağım!','Yakala!'], bye:['Oh, çok eğlenceliydi!'], tidied:['Tertemiz!','Harika oldu!'], already:['Burası zaten temiz!']}},
 };
 
 const $ = id => document.getElementById(id);
@@ -302,6 +355,7 @@ const KEYS = ['full','joy','clean'];
 const auto = (navigator.languages||[navigator.language]).map(l=>String(l).slice(0,2)).find(l=>Object.hasOwn(TEXT,l)) || 'en';
 let s = {name:'', fur:'ginger', collar:'none', bowl:'blue', rug:'red', born:0, lang:auto, made:false, ...START, t:Date.now()};
 const T = () => TEXT[s.lang];
+const locale = () => s.lang==='sr' ? 'sr-Latn' : s.lang;   // сербский пишем латиницей
 const nameOf = () => s.name || T().cat;
 const val = k => clamp(s[k] - 100/HOURS[k]*Math.max(0, Date.now()-s.t)/36e5);
 const good = d => d && KEYS.every(k => Number.isFinite(d[k])) && Number.isFinite(d.t);
@@ -387,8 +441,12 @@ function fluff(pts,n,len,lean=()=>[0,0]){
 }
 const side=x=>Math.sign(x)*Math.min(1,Math.abs(x)/40);
 const tailLine=curve([36,-16],[92,-10],[124,-46],[100,-88]);
-const tailEdge=s=>tailLine.map(([x,y],i)=>{ const q=tailLine[i+1]||[100,-88], l=Math.hypot(q[0]-x,q[1]-y)||1, t=i/60, w=s*(11+8*Math.sin(Math.PI*Math.min(1,t*1.05)**.9)); return [x+(q[1]-y)/l*w,y-(q[0]-x)/l*w]; });
+const tailEdge=(s,line=tailLine,end=[100,-88])=>line.map(([x,y],i)=>{ const q=line[i+1]||end, l=Math.hypot(q[0]-x,q[1]-y)||1, t=i/60, w=s*(11+8*Math.sin(Math.PI*Math.min(1,t*1.05)**.9)); return [x+(q[1]-y)/l*w,y-(q[0]-x)/l*w]; });
+const wrapLine=curve([70,-34],[88,2],[40,2],[-6,-6]);
 const SHAPES={
+  curl:  fluff(oval(1,-35,82,33),30,(x,y)=>y>-20?4:10,(x)=>[side(x)*.2,.45]),
+  haunch:fluff(oval(44,-28,31,25),16,6,()=>[.2,.3]),
+  wrap:  fluff([...tailEdge(1,wrapLine,[-6,-6]),[-12,-7],...tailEdge(-1,wrapLine,[-6,-6]).reverse()],22,7,()=>[-.6,0]),
   head:  fluff(oval(0,-142,68,53),30,(x,y)=>y>-150?(Math.abs(x)>30?13:5):5,(x,y)=>[side(x)*.15,y>-165?.55:0]),
   body:  fluff([...curve([-60,0],[-72,-62],[-46,-112],[0,-112]),...curve([0,-112],[46,-112],[72,-62],[60,0]),[60,0],[0,4]],26,(x,y)=>y>0?2:10,()=>[0,.7]),
   belly: fluff(oval(0,-32,30,42),20,7,()=>[0,.5]),
@@ -407,7 +465,7 @@ const furry=()=>document.querySelectorAll('[data-fluff]').forEach(e=>e.setAttrib
 $('meters').innerHTML = METERS.map(([k,c])=>`<div id="m-${k}" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span><div class="bar"><i style="background:${c}"></i></div></div>`).join('');
 $('stripes').innerHTML = Array.from({length:60},(_,i)=>`<rect x="${-1400+i*54}" y="-1500" width="20" height="1810"/>`).join('');
 const cat=$('cat'), room=$('room');
-let mood='ok', faceTimer=0, playing=false, busy=false, first=false;
+let mood='ok', faceTimer=0, playing=false, busy=false, first=false, asleep=false, bedtime=0, lastTouch=Date.now();
 const HOME=[200,404];
 /* возраст словами на языке игры: «3 месяца», «1 год 2 мес.» */
 function months(){
@@ -415,39 +473,41 @@ function months(){
   return Math.floor((d<GROW_DAYS ? AGE_START+(AGE_GROWN-AGE_START)*d/GROW_DAYS : AGE_GROWN+(d-GROW_DAYS)/YEAR_DAYS*12)+1e-6);
 }
 function ageText(){
-  const m=months(), u=(n,unit,w)=>new Intl.NumberFormat(s.lang,{style:'unit',unit,unitDisplay:w}).format(n);
+  const m=months(), u=(n,unit,w)=>new Intl.NumberFormat(locale(),{style:'unit',unit,unitDisplay:w}).format(n);
   return m<12 ? u(m,'month','long') : u(Math.floor(m/12),'year','long')+(m%12 ? ' '+u(m%12,'month','short') : '');
 }
 let catX=200, catY=404;
 const grown = () => KITTEN+(1-KITTEN)*age();       // размер котика сейчас
 const at = (el,x,y) => { if(el===cat){ catX=x; catY=y; } el.style.transform=`translate(${x}px,${y}px)`; };
 const face = f => cat.dataset.face=f;
-function glad(ms=1600){ face('happy'); clearTimeout(faceTimer); faceTimer=setTimeout(()=>{ if(!playing) face(mood); },ms); }
+function glad(ms=1600){ if(asleep) return; face('happy'); clearTimeout(faceTimer); faceTimer=setTimeout(()=>{ if(!playing&&!asleep) face(mood); },ms); }
 function status(){
   const t=T(), low=KEYS.slice().sort((a,b)=>val(a)-val(b))[0], v=val(low);
   if(first) return t.welcome;
   if(!$('edit').hidden) return age()>=1 ? t.grown : t.grow.replace('{d}',Math.floor(age()*GROW_DAYS)+1).replace('{m}',GROW_DAYS);
   if(playing) return t.hint;
+  if(asleep) return t.sleep.replace('{n}',()=>nameOf());
   return (v<35 ? t.low[low] : v<65 ? t.mid[low] : t.great).replace('{n}',()=>nameOf());
 }
 const put = (el,x) => { if(el.textContent!==x) el.textContent=x; };
 function draw(){
-  const t=T(); document.documentElement.lang=s.lang;
+  const t=T(); document.documentElement.lang=locale();
   put($('nm'),nameOf()); $('nm').classList.toggle('long',nameOf().length>9); put($('age'),ageText()); cat.setAttribute('aria-label',nameOf()); $('name').setAttribute('aria-label',nameOf()+', '+ageText()+', '+t.change); room.setAttribute('aria-label',t.room);
   for(const k of ['fur','collar','bowl','rug']) room.dataset[k]=s[k];
   $('yarn').setAttribute('aria-label',t.yarn);
-  const k=grown(), big=1+.22*(1-age());                // у котёнка голова крупнее
+  const k=grown()*(asleep?1-.2*age():1), big=1+.22*(1-age());   // у котёнка голова крупнее; во сне взрослый сворачивается поменьше
   $('size').setAttribute('transform',`scale(${k})`); $('headsize').setAttribute('transform',`translate(0,-96) scale(${big}) translate(0,96)`);
   $('bubble').setAttribute('transform',`translate(0,${222-(96+126*big)*k})`);
   for(const b of ['feed','pet','play','tidy']) put($(b).querySelector('span'), b==='play'&&playing ? t.stop : t[b]);
   METERS.forEach(([k])=>{ const m=$('m-'+k), v=Math.round(val(k)); m.setAttribute('aria-valuenow',v); m.setAttribute('aria-label',t[k]); put(m.querySelector('span'),t[k]); m.classList.toggle('low',v<25); m.querySelector('i').style.width=v+'%'; });
   const min=Math.min(...KEYS.map(val)); mood = min<25?'sad':min>=65?'happy':'ok';
-  if(cat.dataset.face!=='happy'||mood!=='ok'){ if(!busy&&!playing) face(mood); }
+  if(cat.dataset.face!=='happy'||mood!=='ok'){ if(!busy&&!playing&&!asleep) face(mood); }
   put($('status'),status()); $('status').classList.toggle('ask',!$('edit').hidden);
   drawEdit(); if(!busy) drawMess();
 }
 let bt=0;
 function say(what){
+  if(asleep) return;
   const t=$('bubble').querySelector('text'); t.textContent=pick(T().say[what]);
   const w=t.getComputedTextLength()+28; $('bbox').setAttribute('width',w); $('bbox').setAttribute('x',-w/2);
   const dx=clamp(catX,w/2+8,392-w/2)-catX; t.setAttribute('x',dx); $('bbox').setAttribute('x',dx-w/2);   // не вылезать за край экрана
@@ -467,7 +527,7 @@ function drawMess(n=clamp(Math.round((100-val('clean'))/20),0,SPOTS.length)){
   $('poops').innerHTML=SPOTS.slice(0,n).sort((a,b)=>a[1]-b[1]).map(([x,y])=>`<g transform="translate(${x},${y})"><path d="M-12 2Q-13-5-7-6-8-12-2-12-2-16 3-17 3-13 6-12 9-10 7-6 13-5 12 2 0 6-12 2z" fill="#7a4a2c"/><path d="M-6-5Q0-3 6-6M-3-11Q1-10 4-12" fill="none" stroke="#a8714a" stroke-width="2" stroke-linecap="round"/></g>`).join('');
   $('smell').classList.toggle('on',n>3);
 }
-$('tray').addEventListener('click',()=>{ if(busy||playing) return;
+$('tray').addEventListener('click',()=>{ if(busy||playing) return; touched();
   if(!heaps){ say('already'); return; } change({clean:20}); if(!heaps) say('tidied'); });
 
 /* ===== ВРЕМЯ СУТОК: p идёт от 0 до 1, утро, день, вечер, ночь. У всех игроков одинаковое ===== */
@@ -493,25 +553,47 @@ sky(); setInterval(sky,1000);
 function lock(on){ busy=on; ['feed','pet','play','tidy'].forEach(i=>$(i).disabled=on); }
 function hop(){ cat.classList.remove('hop'); void cat.getBoundingClientRect(); cat.classList.add('hop'); setTimeout(()=>cat.classList.remove('hop'),520); }
 
+/* ===== СОН: если котика не трогать, он идёт в кроватку. Разбудить можно едой, игрой или лаской ===== */
+const BED=[90,354];
+// если котик уже шёл в кроватку, но не уснул, возвращаем его
+function rouse(){ const going=bedtime; wake(); if(going) at(cat,...HOME); }
+function touched(){ lastTouch=Date.now(); }
+function wake(){
+  touched(); clearTimeout(bedtime); bedtime=0; if(!asleep) return;
+  asleep=false; cat.classList.remove('asleep'); $('bedfront').classList.remove('on'); $('zzz').classList.remove('on');
+  at(cat,...HOME); face(mood); draw();
+}
+function goSleep(){
+  at(cat,...BED);
+  bedtime=setTimeout(()=>{ bedtime=0; asleep=true; cat.classList.remove('purr','hop'); cat.classList.add('asleep'); face('sleep');
+    const k=grown()*(1-.2*age()); at($('zzz'),BED[0]+12*k,BED[1]-98*k-8);
+    $('bubble').classList.remove('on'); $('bedfront').classList.add('on'); $('zzz').classList.add('on'); draw(); },650);
+}
+setInterval(()=>{
+  if(asleep||bedtime||busy||playing||!s.made||!$('edit').hidden) return;
+  if(Date.now()-lastTouch>1000*(document.body.classList.contains('night')?SLEEP_AFTER.night:SLEEP_AFTER.day)) goSleep();
+},1000);
+
 $('feed').onclick=async()=>{
-  stopPlay();
+  stopPlay(); rouse();
   if(val('full')>92){ say('stuffed'); return; }
   lock(true); $('food').setAttribute('opacity',1); at(cat,70+58*grown(),412); await wait(600);
   face('happy'); cat.classList.add('eat'); say('eat'); await wait(2100);
-  cat.classList.remove('eat'); $('food').setAttribute('opacity',0); at(cat,...HOME); lock(false);
+  cat.classList.remove('eat'); $('food').setAttribute('opacity',0); at(cat,...HOME); lock(false); touched();
   change({full:25}); glad();
 };
 
 let petT=0, lastSay=0;
 function pet(x,y,n){
+  touched();
   cat.classList.add('purr'); clearTimeout(petT); petT=setTimeout(()=>cat.classList.remove('purr'),700);
   heart(x,y); glad(); change({joy:n});
   if(Date.now()-lastSay>1900){ lastSay=Date.now(); say('pet'); }
 }
-$('pet').onclick=()=>{ stopPlay(); const k=grown(), x=HOME[0], y=HOME[1]; pet(x-50*k,y-174*k,6); setTimeout(()=>heart(x+50*k,y-182*k),180); setTimeout(()=>heart(x,y-204*k),340); };
+$('pet').onclick=()=>{ stopPlay(); rouse(); const k=grown(), x=HOME[0], y=HOME[1]; pet(x-50*k,y-174*k,6); setTimeout(()=>heart(x+50*k,y-182*k),180); setTimeout(()=>heart(x,y-204*k),340); };
 function point(e){ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(room.getScreenCTM().inverse()); return [p.x,p.y]; }
 let stroke=null;
-cat.addEventListener('pointerdown',e=>{ if(busy) return; const p=point(e); stroke={p,d:0}; pet(...p,2); });
+cat.addEventListener('pointerdown',e=>{ if(busy) return; rouse(); const p=point(e); stroke={p,d:0}; pet(...p,2); });
 addEventListener('pointermove',e=>{ if(!stroke||busy) return; const p=point(e);
   stroke.d+=Math.hypot(p[0]-stroke.p[0],p[1]-stroke.p[1]); stroke.p=p; if(stroke.d>70){ stroke.d=0; pet(...p,2); } });
 for(const ev of ['pointerup','pointercancel']) addEventListener(ev,()=>stroke=null);
@@ -524,9 +606,10 @@ function roll(x,y){
   at($('yarn'),x,y); clearTimeout(chase);
   chase=setTimeout(()=>{ if(!playing||me!==ball) return; const k=grown(); at(cat,clamp(x+(x<200?1:-1)*(18+30*k),95,305),y-14); hop(); say('play'); change({joy:5,full:-1}); },260);
 }
-function stopPlay(){ if(!playing) return; playing=false; clearTimeout(playT); clearTimeout(chase); at($('yarn'),...YARN); at(cat,...HOME); draw(); }
+function stopPlay(){ if(!playing) return; playing=false; touched(); clearTimeout(playT); clearTimeout(chase); at($('yarn'),...YARN); at(cat,...HOME); draw(); }
 $('play').onclick=()=>{ playing ? stopPlay() : startPlay(); };
 function startPlay(){
+  rouse();
   playing=true; face('happy'); draw(); roll(320,400);
   playT=setTimeout(()=>{ stopPlay(); say('bye'); },20000);
 }
@@ -539,7 +622,7 @@ room.addEventListener('pointerdown',e=>{
 $('tidy').onclick=async()=>{
   stopPlay();
   if(!heaps){ say('already'); return; }
-  lock(true); const b=$('scoop'); b.classList.add('on');
+  touched(); lock(true); const b=$('scoop'); b.classList.add('on');
   while(heaps>0){ at(b,300,440); await wait(290); at(b,338,416); await wait(220); drawMess(heaps-1); }
   b.classList.remove('on'); lock(false); change({clean:100}); say('tidied'); glad();
 };
@@ -565,8 +648,8 @@ function drawEdit(){
 }
 // во время выбора комната приближается, чтобы котика было хорошо видно
 function view(near){ document.body.classList.toggle('editing',near); room.setAttribute('viewBox', first ? '20 92 360 368' : near ? '20 150 360 312' : '0 -14 400 494'); }
-function openEdit(){ if(busy) return; stopPlay(); $('newname').value=s.name; $('care').hidden=true; $('edit').hidden=false; view(true); $('edit').scrollTop=0; draw(); }
-function closeEdit(){ first=false; $('edit').hidden=true; $('care').hidden=false; view(false); draw(); }
+function openEdit(){ if(busy) return; stopPlay(); rouse(); $('newname').value=s.name; $('care').hidden=true; $('edit').hidden=false; view(true); $('edit').scrollTop=0; draw(); }
+function closeEdit(){ touched(); first=false; $('edit').hidden=true; $('care').hidden=false; view(false); draw(); }
 $('name').onclick=()=>{ if($('edit').hidden) openEdit(); else if(!first) finish(); };
 $('newname').oninput=e=>change({},{name:e.target.value.trim().slice(0,14)});
 $('newname').onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing) e.target.blur(); };
