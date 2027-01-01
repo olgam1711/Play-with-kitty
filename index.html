@@ -12,11 +12,11 @@
 }
 /* ===== ОКРАСЫ: fur шерсть, shade тень, belly грудка, point лапки-хвост-ушки, eye глаза, line рот ===== */
 [data-fur]{--ear:#f58f86;--line:#35203a;--nose:#d4505f;--whisk:#fff2dc;--stripes:0;--mask:0}
-[data-fur=ginger]{--fur:#f79a3e;--shade:#dd7526;--belly:#fdb867;--point:#f79a3e;--tail:#dd7526;--eye:#6fa03c;--stripes:1}
-[data-fur=black]{--fur:#3a3542;--shade:#25212c;--belly:#47414f;--point:#3a3542;--tail:#2c2733;--eye:#f2c230;--line:#efe6f2;--ear:#7d5a6b;--nose:#9a6878;--whisk:#efe6f2}
-[data-fur=white]{--fur:#faf7f3;--shade:#cfc8d6;--belly:#fff;--point:#faf7f3;--tail:#e6e0e8;--eye:#4a9ad4;--ear:#f8b3b0;--whisk:#a79fb0}
-[data-fur=siamese]{--fur:#f0dec2;--shade:#cdb08a;--belly:#faf0de;--point:#5e4238;--tail:#5e4238;--eye:#58b4ee;--line:#f6e8d2;--ear:#8d655a;--nose:#33211c;--whisk:#fff2dc;--mask:1}
-[data-fur=british]{--fur:#8794a8;--shade:#65728a;--belly:#98a4b6;--point:#8794a8;--tail:#727f94;--eye:#f0982c;--ear:#b98f9d;--nose:#5b6072;--whisk:#eef1f6}
+[data-fur=ginger]{--tuft:#ffe0b0;--fur:#f79a3e;--shade:#dd7526;--belly:#fdb867;--point:#f79a3e;--tail:#dd7526;--eye:#6fa03c;--stripes:1}
+[data-fur=black]{--tuft:#5a5263;--fur:#3a3542;--shade:#25212c;--belly:#47414f;--point:#3a3542;--tail:#2c2733;--eye:#f2c230;--line:#efe6f2;--ear:#7d5a6b;--nose:#9a6878;--whisk:#efe6f2}
+[data-fur=white]{--tuft:#fff;--fur:#faf7f3;--shade:#cfc8d6;--belly:#fff;--point:#faf7f3;--tail:#e6e0e8;--eye:#4a9ad4;--ear:#f8b3b0;--whisk:#a79fb0}
+[data-fur=siamese]{--tuft:#d9c0a0;--fur:#f0dec2;--shade:#cdb08a;--belly:#faf0de;--point:#5e4238;--tail:#5e4238;--eye:#58b4ee;--line:#f6e8d2;--ear:#8d655a;--nose:#33211c;--whisk:#fff2dc;--mask:1}
+[data-fur=british]{--tuft:#b7c0ce;--fur:#8794a8;--shade:#65728a;--belly:#98a4b6;--point:#8794a8;--tail:#727f94;--eye:#f0982c;--ear:#b98f9d;--nose:#5b6072;--whisk:#eef1f6}
 .cheeks{display:none}[data-fur=british] .cheeks{display:inline}
 [data-fur=british] .ears{transform:translate(0px,-38px) scale(1.04,.79)}
 /* миска и коврик */
@@ -46,7 +46,8 @@ header{position:absolute;z-index:1;left:0;right:0;top:0;text-align:center;paddin
 header>*{pointer-events:auto}
 h1{margin:0;font-size:32px;line-height:1.05}
 #name{background:none;padding:6px 10px;min-height:44px;font-weight:700;max-width:100%}
-#name svg{width:18px;height:18px;margin-left:6px;opacity:.65}
+#name{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 9px;line-height:1.05}#nm.long{font-size:25px}#age{font-size:17px;font-weight:400;white-space:nowrap}
+#name svg{width:17px;height:17px;opacity:.65}
 #status{margin:0;font-size:17px;min-height:1.35em}
 #room{position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:none}
 footer{background:var(--panel);color:var(--cream);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}
@@ -119,7 +120,7 @@ body.editing h1{display:none}#status.ask{display:inline-block;color:#35203a;back
 </style></head><body>
 <main>
 <header>
-  <h1><button id="name"><span id="nm"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-5L14 2l4 4L8 16z" fill="currentColor"/></svg></button></h1>
+  <h1><button id="name"><span id="nm"></span><span id="age"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-5L14 2l4 4L8 16z" fill="currentColor"/></svg></button></h1>
   <p id="status" aria-live="polite"></p>
 </header>
 <svg id="room" viewBox="0 -14 400 494" data-fur="ginger" data-collar="none" data-bowl="blue" data-rug="red">
@@ -127,8 +128,8 @@ body.editing h1{display:none}#status.ask{display:inline-block;color:#35203a;back
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="sk1" stop-color="#5fb6e6"/><stop id="sk2" offset="1" stop-color="#d3f0f2"/></linearGradient>
     <clipPath id="win"><rect x="122" y="92" width="156" height="150" rx="10"/></clipPath>
     <clipPath id="frc"><path clip-rule="evenodd" d="M110 80h180v174H110zM122 92h156v150H122z"/><path d="M98 72h62q-4 78-46 128-10-2-16 0z"/><path d="M302 72h-62q4 78 46 128 10-2 16 0z"/><rect x="86" y="65" width="228" height="9"/><rect x="196" y="92" width="8" height="150"/><rect x="122" y="166" width="156" height="8"/><rect x="100" y="250" width="200" height="11"/></clipPath>
-    <clipPath id="bodyc"><path d="M-60 0C-74-62-46-112 0-112S74-62 60 0Q0 10-60 0Z"/></clipPath>
-    <clipPath id="headc"><ellipse cy="-142" rx="70" ry="56"/></clipPath>
+    <clipPath id="bodyc"><path data-fluff="body"/></clipPath>
+    <clipPath id="headc"><path data-fluff="head"/></clipPath>
   </defs>
   <!-- комната -->
   <g fill="var(--wall-dark)" opacity=".45" id="stripes"></g>
@@ -161,16 +162,17 @@ body.editing h1{display:none}#status.ask{display:inline-block;color:#35203a;back
   <g id="cat" data-face="ok" role="img" aria-label="Котик" style="transform:translate(200px,404px)">
     <g id="size"><ellipse cy="2" rx="74" ry="11" fill="#35203a" opacity=".25"/>
     <g id="pose">
-      <path id="tail" d="M46-14C92-10 108-38 96-66" fill="none" stroke="var(--tail)" stroke-width="21" stroke-linecap="round"/>
-      <g clip-path="url(#bodyc)"><rect x="-80" y="-120" width="160" height="130" fill="var(--fur)"/><path d="M80-120v130H18Q62-50 34-120z" fill="var(--shade)" opacity=".5"/><ellipse cy="-30" rx="33" ry="46" fill="var(--belly)"/><path d="M-76-62l24 5M-78-42l24 3M76-62l-24 5M78-42l-24 3" stroke="var(--shade)" stroke-width="8" stroke-linecap="round" opacity="var(--stripes)"/></g>
-      <g fill="var(--point)"><ellipse cx="-24" cy="-5" rx="21" ry="13"/><ellipse cx="24" cy="-5" rx="21" ry="13"/></g>
+      <g id="tail"><path data-fluff="tail" fill="var(--tail)"/><path d="M66-15q9 1 14-3M84-28q8-2 11-9M92-46q7-5 7-13" fill="none" stroke="var(--shade)" stroke-width="3" stroke-linecap="round" opacity=".55"/></g>
+      <g clip-path="url(#bodyc)"><rect x="-80" y="-120" width="160" height="130" fill="var(--fur)"/><path d="M80-120v130H18Q62-50 34-120z" fill="var(--shade)" opacity=".5"/><path data-fluff="belly" fill="var(--belly)"/><path d="M-76-62l24 5M-78-42l24 3M76-62l-24 5M78-42l-24 3" stroke="var(--shade)" stroke-width="8" stroke-linecap="round" opacity="var(--stripes)"/><path d="M-54-30q3 7 1 13M-47-44q3 7 0 13M-50-14q4 5 3 10M54-30q-3 7-1 13M47-44q-3 7 0 13M50-14q-4 5-3 10" fill="none" stroke="var(--shade)" stroke-width="3" stroke-linecap="round" opacity=".7"/></g>
+      <g fill="var(--point)"><path data-fluff="pawL"/><path data-fluff="pawR"/></g>
       <path d="M-30-6v7M-20-6v7M20-6v7M30-6v7" stroke="var(--shade)" stroke-width="3" stroke-linecap="round"/>
-      <g id="collar"><path d="M-46-88Q0-52 46-88" fill="none" stroke="var(--cd)" stroke-width="15"/><path d="M-46-88Q0-52 46-88" fill="none" stroke="var(--c)" stroke-width="11"/><circle cy="-58" r="9" fill="#f6b62c" stroke="#8a5410" stroke-width="2"/><path d="M-5-58H5M0-56v4" stroke="#8a5410" stroke-width="2" stroke-linecap="round"/></g>
+      <path data-fluff="ruff" transform="translate(0,4)" fill="var(--shade)" opacity=".55"/><path data-fluff="ruff" fill="var(--belly)"/>
+      <g id="collar"><path d="M-41-85Q0-54 41-85" fill="none" stroke="var(--cd)" stroke-width="15"/><path d="M-41-85Q0-54 41-85" fill="none" stroke="var(--c)" stroke-width="11"/><circle cy="-58" r="9" fill="#f6b62c" stroke="#8a5410" stroke-width="2"/><path d="M-5-58H5M0-56v4" stroke="#8a5410" stroke-width="2" stroke-linecap="round"/></g>
       <g id="headsize"><g id="head">
         <g class="ears"><path d="M-64-150Q-70-205-58-214-38-212-14-188zM64-150Q70-205 58-214 38-212 14-188z" fill="var(--point)" stroke="var(--point)" stroke-width="5" stroke-linejoin="round"/>
-        <path d="M-55-168Q-58-196-53-201-42-198-28-185zM55-168Q58-196 53-201 42-198 28-185z" fill="var(--ear)"/></g>
-        <g class="cheeks" fill="var(--fur)"><ellipse cx="-48" cy="-122" rx="31" ry="27"/><ellipse cx="48" cy="-122" rx="31" ry="27"/></g>
-        <g clip-path="url(#headc)"><rect x="-80" y="-205" width="160" height="125" fill="var(--fur)"/><path d="M80-205v125H10Q70-110 52-190z" fill="var(--shade)" opacity=".42"/><ellipse cy="-127" rx="55" ry="42" fill="var(--point)" opacity="var(--mask)"/><ellipse cy="-108" rx="36" ry="25" fill="var(--belly)" opacity="calc(1 - var(--mask))"/><path d="M0-202v26M-17-199l3 19M17-199l-3 19M-76-138l17 2M-74-122l16-2M76-138l-17 2M74-122l-16-2" stroke="var(--shade)" stroke-width="7" stroke-linecap="round" opacity="var(--stripes)"/></g>
+        <path d="M-55-168Q-58-196-53-201-42-198-28-185zM55-168Q58-196 53-201 42-198 28-185z" fill="var(--ear)"/><path id="eartuft" d="M-57-166Q-55-182-50-191-48-182-45-178-43-189-38-195-37-184-34-179-31-185-27-187-26-178-24-172zM57-166Q55-182 50-191 48-182 45-178 43-189 38-195 37-184 34-179 31-185 27-187 26-178 24-172z" fill="var(--tuft)"/></g>
+        <g class="cheeks" fill="var(--fur)"><path data-fluff="cheekL"/><path data-fluff="cheekR"/></g>
+        <g clip-path="url(#headc)"><rect x="-80" y="-205" width="160" height="125" fill="var(--fur)"/><path d="M80-205v125H10Q70-110 52-190z" fill="var(--shade)" opacity=".42"/><path data-fluff="mask" fill="var(--point)" opacity="var(--mask)"/><path data-fluff="muzzle" fill="var(--belly)" opacity="calc(1 - var(--mask))"/><path d="M-12-193q3 6 2 11M0-196q1 6 0 12M12-193q-3 6-2 11M-60-128q6 1 10-1M-59-113q6 0 10-3M60-128q-6 1-10-1M59-113q-6 0-10-3" fill="none" stroke="var(--shade)" stroke-width="3" stroke-linecap="round" opacity="calc(.75 - .75*var(--stripes))"/><path d="M0-202v26M-17-199l3 19M17-199l-3 19M-76-138l17 2M-74-122l16-2M76-138l-17 2M74-122l-16-2" stroke="var(--shade)" stroke-width="7" stroke-linecap="round" opacity="var(--stripes)"/></g>
         <g fill="#f58f86" opacity=".5"><ellipse cx="-46" cy="-120" rx="10" ry="6.5"/><ellipse cx="46" cy="-120" rx="10" ry="6.5"/></g>
         <g data-f="ok sad"><g class="blink"><g fill="var(--eye)" stroke="#2a1a2e" stroke-width="2.5"><ellipse cx="-29" cy="-142" rx="12" ry="13.5"/><ellipse cx="29" cy="-142" rx="12" ry="13.5"/></g><g fill="#2a1a2e"><ellipse cx="-28" cy="-142" rx="7.5" ry="10.5"/><ellipse cx="28" cy="-142" rx="7.5" ry="10.5"/></g><g fill="#fff"><circle cx="-32" cy="-147" r="4"/><circle cx="25" cy="-147" r="4"/><circle cx="-25" cy="-137" r="2"/><circle cx="32" cy="-137" r="2"/></g></g></g>
         <path data-f="sad" d="M-43-160l22-7M43-160l-22-7" stroke="var(--shade)" stroke-width="5" stroke-linecap="round"/>
@@ -220,6 +222,9 @@ const FURS = ['ginger','black','white','siamese','british'];
 const BOWLS = {grey:'#a9afba', blue:'#4aa3d1', orange:'#f58a2c'};
 const RUGS = {red:'#cb4059', turquoise:'#1f9f9b', lilac:'#a486d6'};
 const GROW_DAYS = 7;                         // за сколько дней котёнок становится взрослым
+const AGE_START = 3, AGE_GROWN = 12;         // возраст в месяцах: в начале и когда вырос
+const YEAR_DAYS = 30;                        // после этого один кошачий год длится столько настоящих дней
+const FLUFF = 1;                             // пушистость: 0 гладкий, 1 пушистый, 1.5 очень лохматый
 const KITTEN = .55;                          // размер котёнка в начале, взрослый = 1
 const DAY_MINUTES = 10;                      // сколько минут длятся сутки в игре
 const COLLARS = {none:'transparent', red:'#e0352f', white:'#fff', yellow:'#ffd02e'};
@@ -364,12 +369,55 @@ async function connect(){
 }
 document.addEventListener('visibilitychange',()=>{ document.hidden ? save() : draw(); });
 
+/* ===== ПУШИСТОСТЬ: превращаем гладкий контур в контур из прядей =====
+   pts: точки контура по часовой стрелке, n: сколько прядей, len: длина пряди (число или функция от места), lean: куда пряди клонятся */
+const oval=(cx,cy,rx,ry,N=240)=>Array.from({length:N},(_,i)=>{ const a=i/N*2*Math.PI; return [cx+rx*Math.cos(a),cy+ry*Math.sin(a)]; });
+const curve=(a,b,c,d,N=60)=>Array.from({length:N},(_,i)=>{ const t=i/N,u=1-t; return [0,1].map(k=>u*u*u*a[k]+3*u*u*t*b[k]+3*u*t*t*c[k]+t*t*t*d[k]); });
+function fluff(pts,n,len,lean=()=>[0,0]){
+  const L=[0]; pts.forEach((p,i)=>{ const q=pts[(i+1)%pts.length]; L.push(L[i]+Math.hypot(q[0]-p[0],q[1]-p[1])); });
+  const on=f=>{ const l=(f%1)*L.at(-1); let i=L.findIndex(v=>v>l)-1; const p=pts[i], q=pts[(i+1)%pts.length], t=(l-L[i])/(L[i+1]-L[i]||1); return [p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]; };
+  const f=v=>v.toFixed(1); let d='';
+  for(let i=0;i<n;i++){
+    const a=on(i/n), m=on((i+.5)/n), b=on((i+1)/n), w=Math.hypot(b[0]-a[0],b[1]-a[1])||1, nx=(b[1]-a[1])/w, ny=-(b[0]-a[0])/w;
+    const h=(typeof len==='function'?len(...m):len)*(.75+.22*Math.sin(i*2.4))*FLUFF, g=lean(...m), x=m[0]+nx*h+g[0]*h, y=m[1]+ny*h+g[1]*h;
+    if(!i) d='M'+f(a[0])+' '+f(a[1]);
+    d+=`Q${f(a[0]*.75+m[0]*.25+nx*h*.95)} ${f(a[1]*.75+m[1]*.25+ny*h*.95)} ${f(x)} ${f(y)}Q${f(b[0]*.7+m[0]*.3+nx*h*.6)} ${f(b[1]*.7+m[1]*.3+ny*h*.6)} ${f(b[0])} ${f(b[1])}`;
+  }
+  return d+'Z';
+}
+const side=x=>Math.sign(x)*Math.min(1,Math.abs(x)/40);
+const tailLine=curve([36,-16],[92,-10],[124,-46],[100,-88]);
+const tailEdge=s=>tailLine.map(([x,y],i)=>{ const q=tailLine[i+1]||[100,-88], l=Math.hypot(q[0]-x,q[1]-y)||1, t=i/60, w=s*(11+8*Math.sin(Math.PI*Math.min(1,t*1.05)**.9)); return [x+(q[1]-y)/l*w,y-(q[0]-x)/l*w]; });
+const SHAPES={
+  head:  fluff(oval(0,-142,68,53),30,(x,y)=>y>-150?(Math.abs(x)>30?13:5):5,(x,y)=>[side(x)*.15,y>-165?.55:0]),
+  body:  fluff([...curve([-60,0],[-72,-62],[-46,-112],[0,-112]),...curve([0,-112],[46,-112],[72,-62],[60,0]),[60,0],[0,4]],26,(x,y)=>y>0?2:10,()=>[0,.7]),
+  belly: fluff(oval(0,-32,30,42),20,7,()=>[0,.5]),
+  ruff:  fluff(oval(0,-92,47,19),20,(x,y)=>y>-92?15:3,(x,y)=>[side(x)*.1,.35]),
+  muzzle:fluff(oval(0,-108,33,22),18,5,(x)=>[side(x)*.3,.2]),
+  mask:  fluff(oval(0,-127,51,38),22,7,(x)=>[side(x)*.2,.2]),
+  cheekL:fluff(oval(-47,-122,29,25),14,10,()=>[-.3,.5]),
+  cheekR:fluff(oval(47,-122,29,25),14,10,()=>[.3,.5]),
+  pawL:  fluff(oval(-24,-5,19,11),14,3.5,()=>[0,.1]),
+  pawR:  fluff(oval(24,-5,19,11),14,3.5,()=>[0,.1]),
+  tail:  fluff([...tailEdge(1),[100,-94],...tailEdge(-1).reverse()],22,10,(x,y)=>[x>100?.2:0,-.7]),
+};
+const furry=()=>document.querySelectorAll('[data-fluff]').forEach(e=>e.setAttribute('d',SHAPES[e.dataset.fluff]));
+
 /* ===== РИСУЕМ ===== */
 $('meters').innerHTML = METERS.map(([k,c])=>`<div id="m-${k}" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span><div class="bar"><i style="background:${c}"></i></div></div>`).join('');
 $('stripes').innerHTML = Array.from({length:60},(_,i)=>`<rect x="${-1400+i*54}" y="-1500" width="20" height="1810"/>`).join('');
 const cat=$('cat'), room=$('room');
 let mood='ok', faceTimer=0, playing=false, busy=false, first=false;
 const HOME=[200,404];
+/* возраст словами на языке игры: «3 месяца», «1 год 2 мес.» */
+function months(){
+  const d = s.born ? Math.max(0,(Date.now()-s.born)/864e5) : 0;
+  return Math.floor((d<GROW_DAYS ? AGE_START+(AGE_GROWN-AGE_START)*d/GROW_DAYS : AGE_GROWN+(d-GROW_DAYS)/YEAR_DAYS*12)+1e-6);
+}
+function ageText(){
+  const m=months(), u=(n,unit,w)=>new Intl.NumberFormat(s.lang,{style:'unit',unit,unitDisplay:w}).format(n);
+  return m<12 ? u(m,'month','long') : u(Math.floor(m/12),'year','long')+(m%12 ? ' '+u(m%12,'month','short') : '');
+}
 let catX=200, catY=404;
 const grown = () => KITTEN+(1-KITTEN)*age();       // размер котика сейчас
 const at = (el,x,y) => { if(el===cat){ catX=x; catY=y; } el.style.transform=`translate(${x}px,${y}px)`; };
@@ -385,7 +433,7 @@ function status(){
 const put = (el,x) => { if(el.textContent!==x) el.textContent=x; };
 function draw(){
   const t=T(); document.documentElement.lang=s.lang;
-  put($('nm'),nameOf()); cat.setAttribute('aria-label',nameOf()); $('name').setAttribute('aria-label',nameOf()+', '+t.change); room.setAttribute('aria-label',t.room);
+  put($('nm'),nameOf()); $('nm').classList.toggle('long',nameOf().length>9); put($('age'),ageText()); cat.setAttribute('aria-label',nameOf()); $('name').setAttribute('aria-label',nameOf()+', '+ageText()+', '+t.change); room.setAttribute('aria-label',t.room);
   for(const k of ['fur','collar','bowl','rug']) room.dataset[k]=s[k];
   $('yarn').setAttribute('aria-label',t.yarn);
   const k=grown(), big=1+.22*(1-age());                // у котёнка голова крупнее
@@ -497,10 +545,11 @@ $('tidy').onclick=async()=>{
 };
 
 /* ===== МОЙ КОТИК: имя, шерсть, ошейник, язык ===== */
-const mini = f => `<svg viewBox="-82 -222 164 142" data-fur="${f}" aria-hidden="true"><g class="ears"><path d="M-64-150Q-70-205-58-214-38-212-14-188zM64-150Q70-205 58-214 38-212 14-188z" fill="var(--point)"/></g><ellipse cy="-142" rx="70" ry="56" fill="var(--fur)"/><g class="cheeks" fill="var(--fur)"><ellipse cx="-48" cy="-122" rx="31" ry="27"/><ellipse cx="48" cy="-122" rx="31" ry="27"/></g><ellipse cy="-127" rx="55" ry="42" fill="var(--point)" opacity="var(--mask)"/><path d="M0-198v24M-20-194l3 18M20-194l-3 18" stroke="var(--shade)" stroke-width="8" stroke-linecap="round" opacity="var(--stripes)"/><g fill="var(--eye)" stroke="#2a1a2e" stroke-width="5"><circle cx="-29" cy="-142" r="13"/><circle cx="29" cy="-142" r="13"/></g><path d="M-9-120H9L0-109z" fill="var(--nose)"/></svg>`;
+const mini = f => `<svg viewBox="-92 -222 184 150" data-fur="${f}" aria-hidden="true"><g class="ears"><path d="M-64-150Q-70-205-58-214-38-212-14-188zM64-150Q70-205 58-214 38-212 14-188z" fill="var(--point)"/></g><path data-fluff="head" fill="var(--fur)"/><g class="cheeks" fill="var(--fur)"><path data-fluff="cheekL"/><path data-fluff="cheekR"/></g><path data-fluff="mask" fill="var(--point)" opacity="var(--mask)"/><path d="M0-198v24M-20-194l3 18M20-194l-3 18" stroke="var(--shade)" stroke-width="8" stroke-linecap="round" opacity="var(--stripes)"/><g fill="var(--eye)" stroke="#2a1a2e" stroke-width="5"><circle cx="-29" cy="-142" r="13"/><circle cx="29" cy="-142" r="13"/></g><path d="M-9-120H9L0-109z" fill="var(--nose)"/></svg>`;
 $('furs').innerHTML = FURS.map(f=>`<button type="button" data-v="${f}">${mini(f)}<span></span></button>`).join('');
 $('collars').innerHTML = Object.entries(COLLARS).map(([k,c])=>`<button type="button" data-v="${k}"><i style="background:${c}"></i><span></span></button>`).join('');
 const dots = o => Object.entries(o).map(([k,c])=>`<button type="button" data-v="${k}"><i style="background:${c}"></i></button>`).join('');
+furry();
 $('bowls').innerHTML=dots(BOWLS); $('rugs').innerHTML=dots(RUGS);
 $('lang').innerHTML = Object.entries(LANGS).map(([k,l])=>`<option value="${k}" lang="${k}">${l}</option>`).join('');
 $('lang').onchange=e=>change({},{lang:e.target.value});
