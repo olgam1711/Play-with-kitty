@@ -47,7 +47,9 @@ header>*{pointer-events:auto}
 h1{margin:0;font-size:32px;line-height:1.05}
 #name{background:none;padding:6px 10px;min-height:44px;font-weight:700;max-width:100%}
 #name{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 9px;line-height:1.05}#nm.long{font-size:25px}#age{font-size:17px;font-weight:400;white-space:nowrap}
-#name svg{width:17px;height:17px;opacity:.65}
+h1{padding:0 46px}#nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#nm.long{line-height:1.25}#nm.xl{font-size:20px}
+#gear{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:46px;height:46px;border-radius:50%;padding:0;display:grid;place-items:center;background:#fff2dc;color:#35203a;box-shadow:0 3px 0 rgba(53,32,58,.25)}
+#gear svg{width:27px;height:27px}#gear:active{transform:translateY(2px);box-shadow:none}body.editing #gear{display:none}
 #status{margin:0;font-size:17px;min-height:1.35em}
 #room{position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:none}
 footer{background:var(--panel);color:var(--cream);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}
@@ -130,7 +132,8 @@ body.editing h1{display:none}#status.ask{display:inline-block;color:#35203a;back
 </style></head><body>
 <main>
 <header>
-  <h1><button id="name"><span id="nm"></span><span id="age"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-5L14 2l4 4L8 16z" fill="currentColor"/></svg></button></h1>
+  <h1><button id="name"><span id="nm"></span><span id="age"></span></button></h1>
+  <button id="gear"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10.3 5.1L10.5 2.5L13.5 2.5L13.7 5.1L15.7 5.9L17.6 4.2L19.8 6.4L18.1 8.3L18.9 10.3L21.5 10.5L21.5 13.5L18.9 13.7L18.1 15.7L19.8 17.6L17.6 19.8L15.7 18.1L13.7 18.9L13.5 21.5L10.5 21.5L10.3 18.9L8.3 18.1L6.4 19.8L4.2 17.6L5.9 15.7L5.1 13.7L2.5 13.5L2.5 10.5L5.1 10.3L5.9 8.3L4.2 6.4L6.4 4.2L8.3 5.9zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></button>
   <p id="status" aria-live="polite"></p>
 </header>
 <svg id="room" viewBox="0 -14 400 494" data-fur="ginger" data-collar="none" data-bowl="blue" data-rug="red">
@@ -236,6 +239,10 @@ body.editing h1{display:none}#status.ask{display:inline-block;color:#35203a;back
 {
 /* ===== НАСТРОЙКИ: самое интересное можно менять здесь ===== */
 const HOURS = {full:10, joy:8, clean:16};    // за сколько часов шкала пустеет от 100 до 0
+/* пока хозяина нет (игра закрыта или свёрнута), шкалы убывают в AWAY_SLOW раз медленнее и не ниже AWAY_FLOOR */
+const AWAY_SLOW = 10;
+const AWAY_FLOOR = {full:40, joy:40, clean:50};
+const AWAY_AFTER = 60;                       // перерыв длиннее стольких секунд считаем отсутствием
 const START = {full:50, joy:60, clean:60};   // с чего начинает новый котик
 const FURS = ['ginger','black','white','siamese','british'];
 const BOWLS = {grey:'#a9afba', blue:'#4aa3d1', orange:'#f58a2c'};
@@ -276,7 +283,7 @@ en:{cat:'Kitty', full:'Fullness', joy:'Mood', clean:'Tidiness', feed:'Feed', pet
   mid:{full:'{n} is eyeing the bowl', joy:'{n} wants to play', clean:'Time to scoop the litter'},
   sleep:'{n} is asleep, shh', great:'{n} is purring with joy', hint:'Tap the floor to roll the yarn',
   say:{eat:['Yum yum!','Delicious!','Crunch crunch'], stuffed:["I'm full, meow"], pet:['Purrrr','Prrr-prrr','Behind the ear!','Mrrr-meow'], play:['Got it!','Hop!','My yarn!','Catch it!'], bye:['Phew, that was fun!'], tidied:['So clean!','Lovely!'], already:["It's already clean!"]}},
-nl:{cat:'Poesje', full:'Buikje', joy:'Humeur', clean:'Netheid', feed:'Voeren', pet:'Aaien', play:'Spelen', tidy:'Opruimen', stop:'Stoppen',
+nl:{cat:'Poesje', full:'Honger', joy:'Humeur', clean:'Netheid', feed:'Voeren', pet:'Aaien', play:'Spelen', tidy:'Opruimen', stop:'Stoppen',
   room:'De kamer van de kat', change:'pas je kat aan', welcome:'Kies je kat',
   lName:'Naam', lFur:'Vacht', lCollar:'Halsband', lLang:'Taal', done:'Klaar',
   furs:['Rood','Zwart','Wit','Siamees','Grijs'], collars:['Geen','Rood','Wit','Geel'],
@@ -353,16 +360,20 @@ const KEYS = ['full','joy','clean'];
 
 /* ===== СОСТОЯНИЕ: числа на момент t, дальше они сами убывают ===== */
 const auto = (navigator.languages||[navigator.language]).map(l=>String(l).slice(0,2)).find(l=>Object.hasOwn(TEXT,l)) || 'en';
-let s = {name:'', fur:'ginger', collar:'none', bowl:'blue', rug:'red', born:0, lang:auto, made:false, ...START, t:Date.now()};
+let s = {name:'', fur:'ginger', collar:'none', bowl:'blue', rug:'red', born:0, c:0, lang:auto, made:false, ...START, t:Date.now()};
 const T = () => TEXT[s.lang];
 const locale = () => s.lang==='sr' ? 'sr-Latn' : s.lang;   // сербский пишем латиницей
 const nameOf = () => s.name || T().cat;
-const val = k => clamp(s[k] - 100/HOURS[k]*Math.max(0, Date.now()-s.t)/36e5);
+// c: время последнего действия, t: до какого момента посчитаны шкалы
+const val = k => {
+  const gap=Math.max(0,Date.now()-s.t), drop=100/HOURS[k]*gap/36e5;
+  return gap<=AWAY_AFTER*1000 ? clamp(s[k]-drop) : clamp(Math.max(s[k]-drop/AWAY_SLOW, Math.min(s[k],AWAY_FLOOR[k])));
+};
 const good = d => d && KEYS.every(k => Number.isFinite(d[k])) && Number.isFinite(d.t);
 const take = d => ({
   name: !d.fur && d.name==='Котик' ? '' : String(d.name||'').slice(0,14),   // в первой версии «Котик» было именем по умолчанию
   fur: FURS.includes(d.fur) ? d.fur : 'ginger', collar: Object.hasOwn(COLLARS,d.collar) ? d.collar : 'none',
-  bowl: Object.hasOwn(BOWLS,d.bowl) ? d.bowl : 'blue', rug: Object.hasOwn(RUGS,d.rug) ? d.rug : 'red', born: Number.isFinite(d.born) ? d.born : 0,
+  bowl: Object.hasOwn(BOWLS,d.bowl) ? d.bowl : 'blue', rug: Object.hasOwn(RUGS,d.rug) ? d.rug : 'red', born: Number.isFinite(d.born) ? d.born : 0, c: Number.isFinite(d.c) ? d.c : 0,
   lang: Object.hasOwn(TEXT,d.lang) ? d.lang : auto, made: d.made!==false,
   full:clamp(d.full), joy:clamp(d.joy), clean:clamp(d.clean), t:d.t});
 function settle(){ const n={}; KEYS.forEach(k=>n[k]=val(k)); Object.assign(s,n,{t:Date.now()}); }
@@ -376,11 +387,17 @@ let doc=null, synced=false, writing=false, timer=0, local=false;
 let pend={add:{},set:{}};                     // что изменилось, но ещё не сохранено в базе
 const dirty = () => Object.keys(pend.add).length || Object.keys(pend.set).length;
 function change(add, set={}){
-  settle();
+  pull(); settle(); s.c=Date.now();
   for(const k in add){ s[k]=clamp(s[k]+add[k]); pend.add[k]=(pend.add[k]||0)+add[k]; }
   Object.assign(s,set); Object.assign(pend.set,set);
   keep(); draw(); clearTimeout(timer); timer=setTimeout(save,1200);
 }
+// другая вкладка могла покормить котика: берём из браузера более свежее состояние
+function pull(){
+  try{ const d=JSON.parse(localStorage.getItem('kotik')); if(good(d)&&(d.c||0)>=s.c&&((d.c||0)>s.c||d.t>s.t)) s=take(d); }catch{}
+}
+// пока игра на экране, отмечаем время каждые 15 секунд; большой перерыв между отметками и есть отсутствие
+function here(){ if(document.hidden) return; pull(); settle(); keep(); draw(); }
 function keep(){ try{ localStorage.setItem('kotik',JSON.stringify(s)); canKeep=true; }catch{ canKeep=false; } }
 function onlyHere(){ local=true; doc=null; note(); }
 async function save(){
@@ -397,6 +414,9 @@ async function save(){
   writing=false; if(dirty()) timer=setTimeout(save,600);
 }
 function adopt(d){
+  if(s.born&&s.born===d.born&&s.c>=(d.c||0)){       // тот же котик, и здесь он не старее, чем в базе
+    if(s.c>(d.c||0)&&!dirty()) pend.set.made=true; return;
+  }
   s=take(d); settle(); if(s.born) delete pend.set.born;
   if(first){ pend={add:{},set:{}}; closeEdit(); }   // котик уже есть, выбирать заново не нужно
   for(const k in pend.add) s[k]=clamp(s[k]+pend.add[k]);
@@ -421,7 +441,10 @@ async function connect(){
     if(fresh&&!synced){ synced=true; if(hadLocal&&!snap.exists) pend.set.made=true; save(); greet(); }
   }, e=>{ console.warn(e); onlyHere(); greet(); });
 }
-document.addEventListener('visibilitychange',()=>{ document.hidden ? save() : draw(); });
+function leave(){ if(Date.now()-s.t<=AWAY_AFTER*1000){ pull(); settle(); keep(); } save(); }
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) leave(); else { lastTouch=Date.now(); here(); } });
+addEventListener('pagehide',leave); addEventListener('pageshow',here);
+addEventListener('storage',e=>{ if(e.key!=='kotik') return; pull(); if(first&&s.made) closeEdit(); else draw(); });
 
 /* ===== ПУШИСТОСТЬ: превращаем гладкий контур в контур из прядей =====
    pts: точки контура по часовой стрелке, n: сколько прядей, len: длина пряди (число или функция от места), lean: куда пряди клонятся */
@@ -492,7 +515,7 @@ function status(){
 const put = (el,x) => { if(el.textContent!==x) el.textContent=x; };
 function draw(){
   const t=T(); document.documentElement.lang=locale();
-  put($('nm'),nameOf()); $('nm').classList.toggle('long',nameOf().length>9); put($('age'),ageText()); cat.setAttribute('aria-label',nameOf()); $('name').setAttribute('aria-label',nameOf()+', '+ageText()+', '+t.change); room.setAttribute('aria-label',t.room);
+  put($('nm'),nameOf()); $('nm').classList.toggle('long',nameOf().length>9); $('nm').classList.toggle('xl',nameOf().length>11); put($('age'),ageText()); cat.setAttribute('aria-label',nameOf()); $('name').setAttribute('aria-label',nameOf()+', '+ageText()+', '+t.change); room.setAttribute('aria-label',t.room); $('gear').setAttribute('aria-label',t.change); $('gear').title=t.change;
   for(const k of ['fur','collar','bowl','rug']) room.dataset[k]=s[k];
   $('yarn').setAttribute('aria-label',t.yarn);
   const k=grown()*(asleep?1-.2*age():1), big=1+.22*(1-age());   // у котёнка голова крупнее; во сне взрослый сворачивается поменьше
@@ -522,7 +545,7 @@ function heart(x,y){
 /* ===== ЛОТОК: чем ниже чистота, тем больше кучек (до 5) ===== */
 const SPOTS=[[-8,1],[26,-3],[-32,-2],[10,-8],[-18,-9]];
 let heaps=-1;
-function drawMess(n=clamp(Math.round((100-val('clean'))/20),0,SPOTS.length)){
+function drawMess(n=clamp(Math.round((100-val('clean'))/20-.01),0,SPOTS.length)){
   if(n===heaps) return; heaps=n;
   $('poops').innerHTML=SPOTS.slice(0,n).sort((a,b)=>a[1]-b[1]).map(([x,y])=>`<g transform="translate(${x},${y})"><path d="M-12 2Q-13-5-7-6-8-12-2-12-2-16 3-17 3-13 6-12 9-10 7-6 13-5 12 2 0 6-12 2z" fill="#7a4a2c"/><path d="M-6-5Q0-3 6-6M-3-11Q1-10 4-12" fill="none" stroke="#a8714a" stroke-width="2" stroke-linecap="round"/></g>`).join('');
   $('smell').classList.toggle('on',n>3);
@@ -648,9 +671,11 @@ function drawEdit(){
 }
 // во время выбора комната приближается, чтобы котика было хорошо видно
 function view(near){ document.body.classList.toggle('editing',near); room.setAttribute('viewBox', first ? '20 92 360 368' : near ? '20 150 360 312' : '0 -14 400 494'); }
-function openEdit(){ if(busy) return; stopPlay(); rouse(); $('newname').value=s.name; $('care').hidden=true; $('edit').hidden=false; view(true); $('edit').scrollTop=0; draw(); }
+let editWait=0;
+function openEdit(){ clearTimeout(editWait); if(busy){ editWait=setTimeout(openEdit,200); return; }   // котик доест, и настройки откроются
+  stopPlay(); rouse(); $('newname').value=s.name; $('care').hidden=true; $('edit').hidden=false; view(true); $('edit').scrollTop=0; draw(); }
 function closeEdit(){ touched(); first=false; $('edit').hidden=true; $('care').hidden=false; view(false); draw(); }
-$('name').onclick=()=>{ if($('edit').hidden) openEdit(); else if(!first) finish(); };
+$('gear').onclick=$('name').onclick=()=>{ if($('edit').hidden) openEdit(); else if(!first) finish(); };
 $('newname').oninput=e=>change({},{name:e.target.value.trim().slice(0,14)});
 $('newname').onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing) e.target.blur(); };
 function finish(){ const was=first; if(!s.made) change({},{made:true,born:Date.now()}); closeEdit(); if(was) pet(200,200,0); }
@@ -659,7 +684,7 @@ $('done').onclick=finish;
 /* новому игроку сразу предлагаем выбрать котика */
 function greet(){ if(s.made||first) return; first=true; openEdit(); }
 if(s.made&&!s.born){ baby(); keep(); }
-draw(); setInterval(draw,20000);
+here(); setInterval(here,15000);
 connect().catch(e=>{ console.warn(e); onlyHere(); }).then(()=>{ if(local) greet(); });
 setTimeout(greet,2500);
 }
