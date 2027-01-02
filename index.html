@@ -302,7 +302,12 @@ body.editing h1{display:none}#status.ask{display:inline-block;color:#35203a;back
 <script>
 {
 /* ===== НАСТРОЙКИ: самое интересное можно менять здесь ===== */
-const HOURS = {full:10, joy:8, clean:16};    // за сколько часов шкала пустеет от 100 до 0
+const PER_DAY = {full:115, joy:132, clean:30};   // пока игрок активен: сколько очков шкала теряет за игровые сутки. Еда и игра дают по 25, одна кучка в лотке это 20
+const ACTIVE = 240;                          // игрок активен столько секунд после последнего нажатия, потом шкалы убывают медленно
+const WISH = 65;                             // ниже этого числа котик просит есть или играть
+const PLAY_JOY = 25;                         // сколько настроения даёт одна игра с клубком, сколько бы раз ни нажали
+const PET_FREE = 60, PET_JOY = 2, PET_EVERY = 180;   // ласка поднимает настроение до PET_FREE свободно, а выше не больше чем на PET_JOY за PET_EVERY секунд: она не заменяет игру
+const HOURS = {full:10, joy:8, clean:16};    // без игрока: за сколько часов шкала пустеет от 100 до 0, ещё и в AWAY_SLOW раз медленнее
 /* пока хозяина нет (игра закрыта или свёрнута), шкалы убывают в AWAY_SLOW раз медленнее и не ниже AWAY_FLOOR */
 const AWAY_SLOW = 10;
 const AWAY_FLOOR = {full:40, joy:40, clean:50};
@@ -317,7 +322,7 @@ const YEAR_DAYS = 30;                        // после этого один �
 const SLOW_YEARS = 5, SLOW_YEAR_DAYS = 365.25;   // с 5 лет один кошачий год длится настоящий год
 const FLUFF = .03;                             // пушистость: 0 гладкий, 1 пушистый, 1.5 очень лохматый
 const KITTEN = .55;                          // размер котёнка в начале, взрослый = 1
-const DAY_MINUTES = 10;                      // сколько минут длятся сутки в игре
+const DAY_MINUTES = 15;                      // сколько минут длятся сутки в игре
 const WALK_EVERY = [4,10];                    // через сколько секунд котик решает пройтись: от и до
 const WALK_SPEED = 62;                       // как быстро он ходит
 const HOUSE_LOVE = .3;                        // как часто котик выбирает домик: 0 никогда, 1 всегда
@@ -513,9 +518,14 @@ function font(){ const f=FONTS[s.lang]; if(!f||document.getElementById('font-'+s
 const nameOf = () => s.name || T().cat;
 // c: время последнего действия, t: до какого момента посчитаны шкалы
 const val = k => {
-  const gap=Math.max(0,Date.now()-s.t), drop=100/HOURS[k]*gap/36e5;
-  return gap<=AWAY_AFTER*1000 ? clamp(s[k]-drop) : clamp(Math.max(s[k]-drop/AWAY_SLOW, Math.min(s[k],AWAY_FLOOR[k])));
+  const gap=Math.max(0,Date.now()-s.t), on=gap<=AWAY_AFTER*1000 ? clamp(seen+ACTIVE*1000-s.t,0,gap) : 0;   // on: часть времени, когда игрок был активен
+  const v=clamp(s[k]-PER_DAY[k]*on/6e4/DAY_MINUTES);
+  return clamp(Math.max(v-100/HOURS[k]*(gap-on)/36e5/AWAY_SLOW, Math.min(v,AWAY_FLOOR[k])));
 };
+let seen=0;                                  // когда игрок последний раз нажимал на экран или клавишу
+const active = () => Date.now()-seen<ACTIVE*1000;
+const wish = (limit=WISH) => active()&&Math.min(val('full'),val('joy'))<limit;   // котик хочет есть или играть, а игрок рядом
+for(const ev of ['pointerdown','keydown','click']) addEventListener(ev,()=>{ if(!active()) settle(); seen=Date.now(); },true);
 const good = d => d && KEYS.every(k => Number.isFinite(d[k])) && Number.isFinite(d.t);
 const take = d => ({
   name: !d.fur && d.name==='Котик' ? '' : String(d.name||'').slice(0,14),   // в первой версии «Котик» было именем по умолчанию
@@ -543,7 +553,7 @@ function change(add, set={}){
 function pull(){
   try{ const d=JSON.parse(localStorage.getItem('kotik')); if(good(d)&&(d.c||0)>=s.c&&((d.c||0)>s.c||d.t>s.t)) s=take(d); }catch{}
 }
-// пока игра на экране, отмечаем время каждые 15 секунд; большой перерыв между отметками и есть отсутствие
+// пока игра на экране, отмечаем время каждые 5 секунд; большой перерыв между отметками и есть отсутствие
 function here(){ if(document.hidden) return; pull(); settle(); keep(); draw(); }
 function keep(){ try{ localStorage.setItem('kotik',JSON.stringify(s)); canKeep=true; }catch{ canKeep=false; } }
 function onlyHere(){ local=true; doc=null; note(); }
@@ -705,7 +715,7 @@ function heart(x,y){
 /* ===== ЛОТОК: чем ниже чистота, тем больше кучек (до 5) ===== */
 const SPOTS=[[-8,1],[26,-3],[-32,-2],[10,-8],[-18,-9]];
 let heaps=-1;
-function drawMess(n=clamp(Math.round((100-val('clean'))/20-.01),0,SPOTS.length)){
+function drawMess(n=clamp(Math.floor((100-val('clean'))/20+.001),0,SPOTS.length)){
   if(n===heaps) return; heaps=n;
   $('poops').innerHTML=SPOTS.slice(0,n).sort((a,b)=>a[1]-b[1]).map(([x,y])=>`<g transform="translate(${x},${y})">${POOP}</g>`).join('');
   $('smell').classList.toggle('on',n>3);
@@ -800,7 +810,7 @@ async function sniff(asked){                     // asked: на ромашку �
     if(here()){
       sniffing=smelled=true; cat.classList.remove('purr','hop'); facing=1; cat.classList.add('side'); draw(); void cat.getBoundingClientRect(); cat.classList.add('ease','sniff'); at(cat,REACH[0],TOP[1]); await wait(700);
       if(asked&&here()) sound('sniff'); if(here()) await wait(2500);
-      if(here()){ heart(DAISY[0]-22,DAISY[1]-26); glad(1200); if(asked){ touched(); change({joy:4}); } await wait(1000); }
+      if(here()){ heart(DAISY[0]-22,DAISY[1]-26); glad(1200); if(asked){ touched(); cuddle(4); } await wait(1000); }
       if(here()){ cat.classList.remove('sniff'); at(cat,...TOP); await wait(500); }   // сначала опускается на лапки, потом садится
       if(here()) unsniff();
     }
@@ -822,7 +832,7 @@ async function alone(){
   cat.classList.remove('bat'); solo=false; if(!playing) at($('yarn'),...YARN); if(!busy&&!playing&&!asleep) face(mood); rest(WALK_EVERY);
 }
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
-let waking=false, napEnd=0;
+let waking=false, napEnd=0, dozeEnd=0;      // dozeEnd: погладили во сне, до этого времени не просыпается, даже если проголодался
 function wake(now){
   touched(); bedtime=false; if(!asleep) return;
   if(!now) return rise();
@@ -845,7 +855,7 @@ function still(){                                // всё, что двигал�
 function freeze(){ if(!leftAt) leftAt=Date.now(); if(!busy&&!playing){ halt(); bedtime=false; } }
 function nap(ms){ if(s.made&&!asleep&&!busy&&!playing&&$('edit').hidden&&ms>1000*SLEEP_AFTER[document.body.classList.contains('night')?'night':'day']) lie(perched); }
 function back(){
-  const ms=leftAt ? Date.now()-leftAt : 0; leftAt=0; if(!busy&&!playing){ halt(); bedtime=false; at($('yarn'),...YARN); }
+  const ms=leftAt ? Date.now()-leftAt : 0; if(ms>AWAY_AFTER*1000) seen=0; leftAt=0; if(!busy&&!playing){ halt(); bedtime=false; at($('yarn'),...YARN); }
   nap(ms); if(asleep) napEnd=Math.max(napEnd,Date.now()+1000*NAP.day[0]); still();
 }
 async function goSleep(){
@@ -864,8 +874,9 @@ function lie(house){                             // лёг: house — на до�
 setInterval(()=>{
   if(document.hidden) return;
   if(asleep&&!busy&&!calm.matches&&$('edit').hidden&&Date.now()>napEnd){ rise(true).then(()=>{ if(!asleep&&!busy&&!playing&&$('edit').hidden) alone(); }); return; }   // поиграет, погуляет и снова ляжет спать
+  if(asleep&&!busy&&$('edit').hidden&&wish()&&Date.now()>dozeEnd){ rise(true); return; }
   if(asleep||bedtime||busy||playing||sniffing||solo||!s.made||!$('edit').hidden) return;
-  if(Date.now()-lastTouch>1000*(document.body.classList.contains('night')?SLEEP_AFTER.night:SLEEP_AFTER.day)) goSleep();
+  if(Date.now()-lastTouch>1000*(document.body.classList.contains('night')?SLEEP_AFTER.night:SLEEP_AFTER.day)&&!wish(WISH+5)) goSleep();
   else if(Date.now()>nextWalk&&!stroke&&!calm.matches&&!cat.classList.contains('walking')) stroll();
 },1000);
 
@@ -880,12 +891,16 @@ $('feed').onclick=async()=>{
 
 for(const z of ['bowl','bowlzone']) $(z).addEventListener('click',()=>{ if(!busy) $('feed').click(); });   // миска делает то же, что кнопка
 
-const dozing=()=>{ if(!asleep||Math.random()<PET_WAKES) return false; napEnd=Math.max(napEnd,Date.now()+20000); return true; };   // true: останется спать
-let petT=0, lastSay=0;
+const dozing=()=>{ if(!asleep||Math.random()<PET_WAKES) return false; dozeEnd=Date.now()+20000; napEnd=Math.max(napEnd,dozeEnd); return true; };   // true: останется спать
+let petT=0, lastSay=0, petLeft=PET_JOY, petAt=Date.now();
+function cuddle(n){                              // сколько настроения даст ласка
+  const now=Date.now(), v=val('joy'); petLeft=Math.min(PET_JOY,petLeft+PET_JOY*(now-petAt)/1000/PET_EVERY); petAt=now;
+  const free=clamp(PET_FREE-v,0,n), more=Math.min(n-free,petLeft); petLeft-=more; change({joy:free+more});
+}
 function pet(x,y,n){
   touched(); if(perched) nextWalk=Date.now()+3000;
   cat.classList.add('purr'); clearTimeout(petT); petT=setTimeout(()=>cat.classList.remove('purr'),700);
-  heart(x,y); glad(); change({joy:n}); sound('purr');
+  heart(x,y); glad(); cuddle(n); sound('purr');
   if(Date.now()-lastSay>1900){ lastSay=Date.now(); say('pet'); }
 }
 $('pet').onclick=async()=>{ learned(1); stopPlay(); if(dozing()){ const k=scaleNow(); pet(catX-45*k,catY-95*k,6); setTimeout(()=>heart(catX+40*k,catY-105*k),220); return; }
@@ -903,20 +918,21 @@ for(const ev of ['pointerup','pointercancel']) addEventListener(ev,()=>stroke=nu
 
 const YARN=[176,458];                         // тут клубок лежит, пока с ним не играют
 const PLAY_SECONDS = 9, PLAY_ROLL = 2.3;       // сколько котик играет после последнего нажатия и как часто сам толкает клубок
-let playT=0, rollT=0, chase=0, ball=0, ballX=0;
+let playT=0, rollT=0, gained=0, chase=0, ball=0, ballX=0;
 function roll(x,y,own){                           // own: клубок толкнул сам котик, а не игрок
   x=clamp(x,120,345); y=clamp(y,385,462); if(x>245&&y>405) y=405;   // не закатываться в лоток
   ball++; ballX=x; const me=ball; sound('roll');
   at($('yarn'),x,y); clearTimeout(chase); clearTimeout(rollT); rollT=setTimeout(()=>toss(true),PLAY_ROLL*1000);
   if(!own){ clearTimeout(playT); playT=setTimeout(()=>{ stopPlay(); say('bye'); },PLAY_SECONDS*1000); }
-  chase=setTimeout(()=>{ if(!playing||me!==ball) return; const k=grown(); at(cat,clamp(x+(x<200?1:-1)*(18+30*k),95*k,400-130*k),y-14); hop(); sound('hop'); if(own) return; say('play'); change({joy:5,full:-1}); },260);
+  chase=setTimeout(()=>{ if(!playing||me!==ball) return; const k=grown(); at(cat,clamp(x+(x<200?1:-1)*(18+30*k),95*k,400-130*k),y-14); hop(); sound('hop'); if(!own) say('play');
+    const n=Math.min(gained?5:10,PLAY_JOY-gained); if(n>0){ change(gained?{joy:n}:{joy:n,full:-1}); gained+=n; } },260);
 }
 function toss(own){ ballX<200 ? roll(250+Math.random()*90,385+Math.random()*20,own) : roll(130+Math.random()*60,420+Math.random()*40,own); }
 function stopPlay(){ if(!playing) return; playing=false; touched(); clearTimeout(playT); clearTimeout(rollT); clearTimeout(chase); at($('yarn'),...YARN); draw(); }
 $('play').onclick=()=>{ playing ? toss() : startPlay(); };
 async function startPlay(){
   learned(2); if(asleep) await rouse(); else rouse();
-  down(); playing=true; face('happy'); draw(); roll(320,400);
+  down(); playing=true; gained=0; face('happy'); draw(); roll(320,400);
 }
 room.addEventListener('pointerdown',e=>{
   if(busy||e.target.closest('#cat,#tray,#bowl,#bowlzone,#flower')) return;
@@ -1013,7 +1029,7 @@ $('again').onclick=()=>{
 function greet(){ if(s.made||first) return; first=true; openEdit(); }
 if(s.made&&!s.born){ baby(); keep(); }
 if(s.made) spoken();
-const gone=Date.now()-s.t; here(); setInterval(here,15000);
+const gone=Date.now()-s.t; here(); setInterval(here,5000);
 if(s.tips===31&&gone>1000*AWAY_AFTER){ nap(gone); still(); }   // давно не заходили: котик уже спит
 connect().catch(e=>{ console.warn(e); onlyHere(); }).then(()=>{ if(local) greet(); });
 setTimeout(greet,2500);
